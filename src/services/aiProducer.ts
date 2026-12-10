@@ -34,7 +34,14 @@ function resolveStorage(storage?: AiStorage): AiStorage {
   try {
     return globalThis.localStorage;
   } catch {
-    return { getItem: () => null, setItem: () => {}, removeItem: () => {} };
+    // Storage access itself throws (sandboxed/private context). Reads behave
+    // as "nothing saved"; writes must THROW so saveAiSettings can honestly
+    // report ok:false instead of a fake success backed by a no-op.
+    return {
+      getItem: () => null,
+      setItem: () => { throw new Error('Storage unavailable'); },
+      removeItem: () => {},
+    };
   }
 }
 

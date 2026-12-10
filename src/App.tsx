@@ -95,6 +95,7 @@ export default function App() {
   });
   const [aiAnalysis, setAiAnalysis] = useState<AiAnalysis | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
+  const aiRequestSeqRef = useRef(0); // bumped on clear/new request; stale resolutions are dropped
 
   // Web Audio Context Refs
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -140,7 +141,9 @@ export default function App() {
     setLayerState(defaultGenreLayers);
 
     await generateRemix(selectedGenre, buffer, fxSettings, defaultGenreLayers, vocalSettings, true);
+    aiRequestSeqRef.current += 1;
     setAiAnalysis(null);
+    setIsAiLoading(false);
   };
 
   // 2. Full Intelligent Remix Engine Generator
@@ -231,7 +234,9 @@ export default function App() {
 
     // Generate remix WITH the new time-stretched vocals
     generateRemix(genre, originalBuffer, fxSettings, newLayers, newVocalSettings, true);
+    aiRequestSeqRef.current += 1;
     setAiAnalysis(null);
+    setIsAiLoading(false);
   };
 
   // 4. Vocal Studio Handler
@@ -268,13 +273,15 @@ export default function App() {
       presetNotes: `Tailored preset for ${genre}.`,
     };
 
+    const seq = ++aiRequestSeqRef.current;
     try {
-      setAiAnalysis(await fetchAiAdvice(
+      const result = await fetchAiAdvice(
         { genre, bpm: meta.detectedBpm, duration: meta.duration, userCustomPrompt: customPrompt || undefined },
         fallback,
-      ));
+      );
+      if (seq === aiRequestSeqRef.current) setAiAnalysis(result);
     } finally {
-      setIsAiLoading(false);
+      if (seq === aiRequestSeqRef.current) setIsAiLoading(false);
     }
   };
 

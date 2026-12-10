@@ -92,6 +92,19 @@ describe('settings storage', () => {
     assert.equal(result.ok, false);
   });
 
+  it('saveAiSettings returns ok:false (not fake success) when localStorage access itself throws', () => {
+    Object.defineProperty(globalThis, 'localStorage', {
+      configurable: true,
+      get() { throw new Error('denied'); },
+    });
+    try {
+      assert.equal(saveAiSettings('sk-test', 'openrouter/free').ok, false);
+      assert.deepEqual(getAiSettings(), { apiKey: '', model: DEFAULT_MODEL });
+    } finally {
+      delete (globalThis as Record<string, unknown>).localStorage;
+    }
+  });
+
   it('clearAiSettings removes both keys and never throws', () => {
     const storage = fakeStorage({ 'edm.openrouter.apiKey': 'sk', 'edm.openrouter.model': 'x:free' });
     clearAiSettings(storage);
