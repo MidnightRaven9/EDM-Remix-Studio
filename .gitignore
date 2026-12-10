@@ -8,3 +8,8 @@ coverage/
 !.env.example
 
 .worktrees/
+
+# Signing secrets (never commit)
+*.keystore
+android/keystore.properties
+android/local.properties
