@@ -2,7 +2,8 @@
 
 Browser and Android audio remixer. Load a track, apply one of 14 genre or
 artist-style presets, adjust vocals, layers, and FX, preview the result, and
-export WAV or MP3. Audio is processed locally in the browser — files are
+export WAV or MP3. Uploads accept MP3, WAV, OGG, M4A, FLAC, and AIFF files
+up to 50 MB. Audio is processed locally in the browser — files are
 never uploaded. The optional AI Producer panel gives mixing advice using
 your own free OpenRouter key.
 
@@ -18,11 +19,11 @@ your own free OpenRouter key.
 - **14 presets** — 8 genres (Techno, House, Dubstep, Chillstep, Trance,
   Drum & Bass, Future Bass, Lo-fi House) and 6 artist-style engines
   (Zedd, Slushii, Alan Walker, Skrillex, Excision, Zomboy).
-- **Vocal tools** — chop/stutter/pitched vocal modes, speed and pitch
-  fitting, reverb, delay, and an instrumental mode.
-- **Layers and FX** — stem/layer toggles, synthesized drums and synth
-  layers, filter, drive, sidechain, tempo (0.5x–2.0x) and pitch
-  (−12 to +12 semitones) controls, slowed-and-reverb / nightcore styles.
+- **Vocal tools** — chop/stutter/pitched vocal modes with preset-applied
+  speed/pitch fitting, reverb, delay, and an instrumental mode.
+- **Layers and FX** — synthesized drum and synth layers with toggles,
+  genre-matched EQ/filter, drive, sidechain, and pitch shift
+  (−12 to +12 semitones).
 - **Waveform player** with editable title, artist, and BPM metadata.
 - **Export** — 16-bit PCM WAV or 320 kbps MP3, rendered offline at the
   source sample rate and channel count.
