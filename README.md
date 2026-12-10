@@ -41,6 +41,46 @@ router; you can pin a specific `:free` model in settings).
 
 Requires Bun 1.3.14+. See `bun.lock` and `package.json`.
 
+### 📱 Building the Android APK (Capacitor)
+
+A signed release APK is committed at `releases/EDM-Remix-Studio-release.apk`
+(stopgap wrap of the web app; the Flutter + Rust native app remains the
+long-term plan in `docs/superpowers/specs/`).
+
+Requirements beyond the web build:
+
+- **JDK 21** — Capacitor 9's Android library targets Java 21, so JDK 17
+  fails with `invalid source release: 21`. On Termux:
+  `pkg install openjdk-21`, then build with
+  `JAVA_HOME=$PREFIX/lib/jvm/java-21-openjdk`.
+- **Android SDK platform 37** — the template/SDK level is 37
+  (`android/variables.gradle`) and AndroidX core-ktx 1.19.1 requires
+  compileSdk ≥ 37. If your `sdkmanager` is old (12.x), it cannot fetch
+  `platforms;android-37` (newer repository XML format) — download
+  `platform-37.0_r02.zip` from the official SDK index
+  (`https://dl.google.com/android/repository/repository2-3.xml`),
+  unzip it, and rename the extracted `android-37.0/` folder to
+  `platforms/android-37/` inside your SDK.
+- **Release keystore** — generated outside the repo (never commit it or
+  its passwords). Wire `android/keystore.properties` (gitignored) with
+  `storeFile`, `storePassword`, `keyAlias`, `keyPassword`;
+  `android/app/build.gradle` reads it when present. **Back up the
+  keystore + password**: losing them means future updates need a fresh
+  install under a new signature.
+
+Build order (note: `vite build` empties `dist/`, so sync after it):
+
+```bash
+npm install
+node node_modules/vite/bin/vite.js build
+ANDROID_HOME=$HOME/android-sdk node node_modules/@capacitor/cli/bin/capacitor sync android
+cd android && JAVA_HOME=$PREFIX/lib/jvm/java-21-openjdk ANDROID_HOME=$HOME/android-sdk bash gradlew assembleRelease
+# artifact: android/app/build/outputs/apk/release/app-release.apk
+```
+
+On a normal machine, `npx cap sync android` and `./gradlew assembleRelease`
+work directly. Copy the result to `releases/EDM-Remix-Studio-release.apk`.
+
 ### 🚀 How Billboard Mode Works
 
 Each Artist Engine has its own vocalConfig:
