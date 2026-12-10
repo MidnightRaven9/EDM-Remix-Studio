@@ -1,0 +1,62 @@
+name: Bug report
+description: Report a problem with EDM Remix Studio
+title: "[BUG] "
+labels: ["bug"]
+assignees: ["MidnightRaven9"]
+body:
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      description: Where did the problem happen?
+      options:
+        - Web app (browser)
+        - Android APK
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+      placeholder: Tell us what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, including the preset and file type you used.
+      placeholder: |
+        1. Open the app / install the APK
+        2. Select preset "..."
+        3. Load a file (...) or use the demo track
+        4. Click "..."
+        5. Observe ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual
+      placeholder: |
+        Expected:
+        Actual:
+    validations:
+      required: true
+  - type: input
+    id: preset
+    attributes:
+      label: Preset / engine (if relevant)
+      placeholder: e.g. Zedd, Dubstep 140, Techno
+  - type: input
+    id: filetype
+    attributes:
+      label: File type and size (if upload-related)
+      placeholder: e.g. MP3, 8 MB, about 3:45 long
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else?
+      description: Browser/device, app version, console errors (F12 → Console on web), screenshots or screen recording if you have them.
+      placeholder: Optional.
