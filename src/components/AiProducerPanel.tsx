@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AiAnalysis, GenreType, TrackMetadata } from '../types';
 import { Bot, Sparkles, Send, CheckCircle2, ChevronDown, ChevronUp } from 'lucide-react';
+import { DEFAULT_MODEL, clearAiSettings, getAiSettings, saveAiSettings } from '../services/aiProducer';
 
 interface AiProducerPanelProps {
   trackMeta: TrackMetadata | null;
@@ -20,10 +21,45 @@ export const AiProducerPanel: React.FC<AiProducerPanelProps> = ({
   const [userPrompt, setUserPrompt] = useState('');
   const [isExpanded, setIsExpanded] = useState(false); // Collapsed by default to save space
 
+  // OpenRouter BYOK settings (user's own free key, stored on-device only).
+  // The key input always starts empty; a saved key is never rendered back.
+  const [initialSettings] = useState(() => getAiSettings());
+  const [apiKeyInput, setApiKeyInput] = useState('');
+  const [modelInput, setModelInput] = useState(initialSettings.model);
+  const [settingsError, setSettingsError] = useState<string | null>(null);
+  const [hasKey, setHasKey] = useState(initialSettings.apiKey.trim() !== '');
+  const [savedFlash, setSavedFlash] = useState(false);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     onFetchAnalysis(userPrompt);
   };
+
+  const handleSaveSettings = () => {
+    // Blank key input keeps the stored key, so changing only the model is safe.
+    const keyToSave = apiKeyInput.trim() !== '' ? apiKeyInput : getAiSettings().apiKey;
+    const result = saveAiSettings(keyToSave, modelInput);
+    if (result.ok === false) {
+      setSettingsError(result.error);
+      return;
+    }
+    setSettingsError(null);
+    setHasKey(keyToSave.trim() !== '');
+    setApiKeyInput('');
+    setSavedFlash(true);
+    window.setTimeout(() => setSavedFlash(false), 2000);
+  };
+
+  const handleClearSettings = () => {
+    clearAiSettings();
+    setApiKeyInput('');
+    setModelInput(DEFAULT_MODEL);
+    setSettingsError(null);
+    setHasKey(false);
+    setSavedFlash(false);
+  };
+
+  const badgeLabel = analysis?.model ? analysis.model.replace(/^~\//, '') : 'Built-in advice';
 
   const previewAdvice = analysis?.advice
     ? `${analysis.advice.slice(0, 75)}...`
@@ -44,7 +80,7 @@ export const AiProducerPanel: React.FC<AiProducerPanelProps> = ({
             <div className="flex items-center space-x-2">
               <h3 className="text-xs font-extrabold text-white tracking-wide flex-shrink-0">AI Producer Assistant</h3>
               <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-cyan-950/80 text-cyan-300 border border-cyan-500/30 font-bold hidden sm:inline">
-                Gemini 3.6 Flash
+                {badgeLabel}
               </span>
             </div>
             <p className="text-[11px] text-cyan-300 truncate mt-0.5 font-medium">
@@ -62,6 +98,10 @@ export const AiProducerPanel: React.FC<AiProducerPanelProps> = ({
           {isExpanded ? <ChevronUp className="w-4 h-4 text-cyan-400" /> : <ChevronDown className="w-4 h-4 text-cyan-400" />}
         </button>
       </div>
+
+      {!hasKey && (
+        <p className="text-[11px] text-amber-300/90">Add your free OpenRouter key to enable live AI advice.</p>
+      )}
 
       {isExpanded && (
         <div className="pt-2 border-t border-gray-800/80 space-y-2.5 text-xs">
@@ -109,6 +149,51 @@ export const AiProducerPanel: React.FC<AiProducerPanelProps> = ({
               )}
             </div>
           )}
+
+          {/* OpenRouter BYOK Settings */}
+          <div className="pt-2 border-t border-[#1E1E22] space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <input
+                type="password"
+                value={apiKeyInput}
+                onChange={(e) => setApiKeyInput(e.target.value)}
+                autoComplete="off"
+                placeholder={hasKey ? 'Key saved — leave blank to keep' : 'Paste your free OpenRouter key'}
+                aria-label="OpenRouter API key"
+                className="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-[#0A0A0B] border border-gray-800 text-white placeholder-gray-500 text-xs focus:outline-none focus:border-cyan-400"
+              />
+              <input
+                type="text"
+                value={modelInput}
+                onChange={(e) => setModelInput(e.target.value)}
+                placeholder={DEFAULT_MODEL}
+                aria-label="OpenRouter model"
+                className="w-44 px-3 py-1.5 rounded-lg bg-[#0A0A0B] border border-gray-800 text-white placeholder-gray-500 text-xs font-mono focus:outline-none focus:border-cyan-400"
+              />
+              <button
+                type="button"
+                onClick={handleSaveSettings}
+                className="px-3 py-1.5 rounded-lg bg-[#1E1E22] border border-cyan-500/40 text-cyan-300 text-xs uppercase tracking-wider font-bold hover:bg-[#26262B]"
+              >
+                Save
+              </button>
+              <button
+                type="button"
+                onClick={handleClearSettings}
+                className="px-3 py-1.5 rounded-lg bg-[#1E1E22] border border-gray-700 text-gray-300 text-xs uppercase tracking-wider font-bold hover:bg-[#26262B]"
+              >
+                Clear
+              </button>
+            </div>
+            <p className="text-[10px] text-gray-500">
+              Free key — sent only to OpenRouter, stored on this device.{' '}
+              <a href="https://openrouter.ai/keys" target="_blank" rel="noreferrer" className="underline text-cyan-300">
+                Get a free key
+              </a>
+            </p>
+            {settingsError && <p className="text-[11px] text-red-300">{settingsError}</p>}
+            {savedFlash && <p className="text-[11px] text-emerald-300">Saved.</p>}
+          </div>
 
           {/* Prompt Form */}
           <form onSubmit={handleSubmit} className="flex items-center space-x-2 pt-1">
