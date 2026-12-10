@@ -122,6 +122,8 @@ export interface AiAnalysis {
   recommendedBpm: number;
   keyElements: string[];
   presetNotes: string;
+  /** Actual OpenRouter model id that served the advice (absent for built-in fallback). */
+  model?: string;
 }
 
 export interface AudioProcessingStatus {
