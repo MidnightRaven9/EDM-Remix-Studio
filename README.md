@@ -1,6 +1,6 @@
 # 🎛️ EDM Remix Studio - Billboard Grade AI Remixer
 
-![React](https://img.shields.io/badge/React-19-blue) ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue) ![Web Audio API](https://img.shields.io/badge/Web%20Audio%20API-red) ![Gemini](https://img.shields.io/badge/Gemini-3_Flash-purple) ![Bun](https://img.shields.io/badge/Bun-1.3.14-yellow)
+![React](https://img.shields.io/badge/React-19-blue) ![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue) ![Web Audio API](https://img.shields.io/badge/Web%20Audio%20API-red) ![OpenRouter](https://img.shields.io/badge/OpenRouter-BYOK_free_models-orange) ![Bun](https://img.shields.io/badge/Bun-1.3.14-yellow)
 
 > Billboard-Grade AI Remixer — Upload any song and transform it into Techno, House, Dubstep, Trance, DnB + 6 Artist DNA Engines (Zedd, Slushii, Alan Walker, Skrillex, Excision, Zomboy). Vocal Magic Studio, Slowed+Reverb / Nightcore Lab, 24-bit WAV/MP3 at -6 LUFS.
 
@@ -18,7 +18,7 @@
 
 ### 🛠️ Built with
 
-React + TypeScript + Web Audio API + Gemini 3 Flash + Bun
+React + TypeScript + Web Audio API + OpenRouter (BYOK free models) + Bun
 
 ## 💿 Installation & Run
 
@@ -33,11 +33,11 @@ Then open `http://localhost:5173`
 
 ### 🔑 Env Setup
 
-Create `.env` from `.env.example`:
-
-```
-VITE_GEMINI_API_KEY=your_key_here
-```
+No server key is required. The AI Producer uses your own free OpenRouter key —
+paste it into the AI Producer panel settings in the app. It is stored only on
+your device and sent only to OpenRouter. Get a free key:
+https://openrouter.ai/keys (the default model is the free `openrouter/free`
+router; you can pin a specific `:free` model in settings).
 
 Requires Bun 1.3.14+. See `bun.lock` and `package.json`.
 
