@@ -9,6 +9,7 @@ import {
   LayerState,
 } from './types';
 import { GENRE_PRESETS, renderRemixAudioBuffer, estimateBpm } from './utils/audioEngine';
+import { fetchAiAdvice } from './services/aiProducer';
 
 import { AudioUploader } from './components/AudioUploader';
 import { WaveformVisualizer } from './components/WaveformVisualizer';
@@ -139,7 +140,7 @@ export default function App() {
     setLayerState(defaultGenreLayers);
 
     await generateRemix(selectedGenre, buffer, fxSettings, defaultGenreLayers, vocalSettings, true);
-    fetchAiAnalysis(updatedMeta, selectedGenre);
+    setAiAnalysis(null);
   };
 
   // 2. Full Intelligent Remix Engine Generator
@@ -230,9 +231,7 @@ export default function App() {
 
     // Generate remix WITH the new time-stretched vocals
     generateRemix(genre, originalBuffer, fxSettings, newLayers, newVocalSettings, true);
-    if (trackMeta) {
-      fetchAiAnalysis(trackMeta, genre);
-    }
+    setAiAnalysis(null);
   };
 
   // 4. Vocal Studio Handler
@@ -256,35 +255,24 @@ export default function App() {
     generateRemix(activeGenre, originalBuffer, fxSettings, layerState, vocalSettings, isPlaying);
   };
 
-  // 7. Fetch AI Producer Analysis
+  // 7. Fetch AI Producer Analysis — live OpenRouter calls fire only from the
+  // Ask AI button; track/genre changes clear the analysis instead (see above).
   const fetchAiAnalysis = async (meta = trackMeta, genre = activeGenre, customPrompt = '') => {
     if (!meta) return;
     setIsAiLoading(true);
 
-    try {
-      const response = await fetch('/api/ai-producer', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          genre,
-          fileName: meta.name,
-          bpm: meta.detectedBpm,
-          duration: meta.duration,
-          userCustomPrompt: customPrompt,
-        }),
-      });
+    const fallback: AiAnalysis = {
+      advice: `To create a masterclass ${genre} track, drive the low end, align sidechain compression to beat drops, and rebuild vocal stems cleanly.`,
+      recommendedBpm: GENRE_PRESETS[genre].defaultBpm,
+      keyElements: ['Sub-Bass Drive', 'Rebuilt Vocal Chops', 'Sidechain Pump', 'Synthesized Synths'],
+      presetNotes: `Tailored preset for ${genre}.`,
+    };
 
-      if (!response.ok) throw new Error('API server returned error');
-      const data = await response.json();
-      setAiAnalysis(data);
-    } catch (err) {
-      console.warn('AI analysis fallback:', err);
-      setAiAnalysis({
-        advice: `To create a masterclass ${genre} track, drive the low end, align sidechain compression to beat drops, and rebuild vocal stems cleanly.`,
-        recommendedBpm: GENRE_PRESETS[genre].defaultBpm,
-        keyElements: ['Sub-Bass Drive', 'Rebuilt Vocal Chops', 'Sidechain Pump', 'Synthesized Synths'],
-        presetNotes: `Tailored preset for ${genre}.`,
-      });
+    try {
+      setAiAnalysis(await fetchAiAdvice(
+        { genre, bpm: meta.detectedBpm, duration: meta.duration, userCustomPrompt: customPrompt || undefined },
+        fallback,
+      ));
     } finally {
       setIsAiLoading(false);
     }
