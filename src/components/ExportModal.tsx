@@ -83,7 +83,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             <span className="text-cyan-400 font-bold">{(remixedBuffer.sampleRate / 1000).toFixed(1)} kHz</span>
             <span>•</span>
             <span className="text-violet-400 font-bold">
-              {exportFormat === 'WAV' ? '24-Bit PCM (Lossless)' : '320 kbps MP3'}
+              {exportFormat === 'WAV' ? '16-Bit PCM (Lossless)' : '320 kbps MP3'}
             </span>
           </div>
         )}
@@ -128,7 +128,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                   : 'bg-gray-900 text-gray-500 border-gray-800'
               }`}
             >
-              24-BIT LOSSLESS
+              16-BIT LOSSLESS
             </span>
           </button>
 
@@ -178,7 +178,7 @@ export const ExportModal: React.FC<ExportModalProps> = ({
         >
           <Download className="w-4 h-4 text-white" />
           <span>
-            {isExporting ? `Encoding ${exportFormat}...` : `Export Master as ${exportFormat === 'WAV' ? '24-Bit WAV (Uncompressed)' : '320kbps MP3'}`}
+            {isExporting ? `Encoding ${exportFormat}...` : `Export Master as ${exportFormat === 'WAV' ? '16-Bit WAV (Uncompressed)' : '320kbps MP3'}`}
           </span>
           <Sparkles className="w-3.5 h-3.5 text-cyan-200" />
         </button>
