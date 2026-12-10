@@ -1,7 +1,7 @@
 # EDM Remix Studio — OpenRouter BYOK AI Producer Design
 
 Date: 2026-12-10
-Status: Approved by owner 2026-12-10
+Status: Implemented 2026-12-10 (commits after 65e9984 on main)
 Amends: `docs/superpowers/specs/2026-12-10-edm-remix-studio-flutter-rust-design.md`
 (§1, §2, §3 goals/anti-goals, §4, §6.5, §6.6 — exact edits in §7 below)
 Owner decisions: Flutter + Rust Android path stands (rejected Capacitor shortcut,
