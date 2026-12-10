@@ -200,7 +200,7 @@ Edit `docs/superpowers/specs/2026-12-10-edm-remix-studio-flutter-rust-design.md`
 4. §4: "Gemini key/quota ready" builder-check input replaced with BYOK note.
 5. §6.5 replaced wholesale by §5 of this document (title, storage, Flutter).
 6. §6.6: env-docs bullet updated (no server key; in-app BYOK documented).
-7. §11: add decision D4 recording the owner override of the §6.5
+7. §11: add decision D11 recording the owner override of the §6.5
    server-side-key decision (date, reason: no hosted backend for AI).
 8. Repository layout §6.1: `serverless/` line removed or marked dropped.
 
