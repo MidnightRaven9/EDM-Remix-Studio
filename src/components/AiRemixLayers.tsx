@@ -74,9 +74,9 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
   };
 
   return (
-    <div className="rounded-xl bg-[#141417] border border-[#1E1E22] p-3.5 md:p-4 shadow-lg space-y-3">
+    <div className="rounded-xl bg-void-card border border-void-line p-3.5 md:p-4 shadow-lg space-y-3">
       {/* Header & Tabs */}
-      <div className="flex flex-wrap items-center justify-between border-b border-gray-800/80 pb-2.5 gap-2">
+      <div className="flex flex-wrap items-center justify-between border-b border-void-line/80 pb-2.5 gap-2">
         <div className="flex items-center space-x-2">
           <div className="p-1.5 rounded-lg bg-violet-600/20 border border-violet-500/30 text-violet-400">
             <Layers className="w-4 h-4 text-violet-400" />
@@ -84,7 +84,7 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
           <div>
             <div className="flex items-center space-x-1.5">
               <h2 className="text-sm font-extrabold text-white tracking-wide">AI Remix Layers</h2>
-              <span className="px-1.5 py-0.5 rounded-md bg-cyan-950/80 border border-cyan-500/30 text-cyan-300 text-[10px] font-bold uppercase">
+              <span className="px-1.5 py-0.5 rounded-md bg-fuchsia-950/80 border border-fuchsia-500/30 text-fuchsia-300 text-[10px] font-bold uppercase">
                 {genreName}
               </span>
             </div>
@@ -92,14 +92,14 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
         </div>
 
         {/* Tab Filter Pills */}
-        <div className="flex items-center space-x-1 bg-[#0E0E11] p-0.5 rounded-lg border border-gray-800 text-[10px] font-bold">
+        <div className="flex items-center space-x-1 bg-void-deep p-0.5 rounded-lg border border-void-line text-[10px] font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('all')}
             className={`px-2 py-1 rounded transition-all ${
               activeTab === 'all'
                 ? 'bg-violet-600 text-white font-extrabold shadow-sm'
-                : 'text-gray-400 hover:text-white'
+                : 'text-mist hover:text-white'
             }`}
           >
             All ({layers.kept.length + layers.added.length + layers.removed.length})
@@ -110,7 +110,7 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
             className={`px-2 py-1 rounded transition-all ${
               activeTab === 'kept'
                 ? 'bg-emerald-600 text-white font-extrabold shadow-sm'
-                : 'text-gray-400 hover:text-white'
+                : 'text-mist hover:text-white'
             }`}
           >
             Kept ({layers.kept.length})
@@ -120,8 +120,8 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
             onClick={() => setActiveTab('added')}
             className={`px-2 py-1 rounded transition-all ${
               activeTab === 'added'
-                ? 'bg-cyan-600 text-white font-extrabold shadow-sm'
-                : 'text-gray-400 hover:text-white'
+                ? 'bg-fuchsia-600 text-white font-extrabold shadow-sm'
+                : 'text-mist hover:text-white'
             }`}
           >
             Added ({layers.added.length})
@@ -132,7 +132,7 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
             className={`px-2 py-1 rounded transition-all ${
               activeTab === 'removed'
                 ? 'bg-amber-600 text-white font-extrabold shadow-sm'
-                : 'text-gray-400 hover:text-white'
+                : 'text-mist hover:text-white'
             }`}
           >
             Filtered ({layers.removed.length})
@@ -144,11 +144,11 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* 1. KEPT FROM ORIGINAL */}
         {(activeTab === 'all' || activeTab === 'kept') && (
-          <div className="rounded-lg bg-[#0E0E11] border border-emerald-500/30 p-2.5 space-y-2">
+          <div className="rounded-lg bg-void-deep border border-emerald-500/30 p-2.5 space-y-2">
             <button
               type="button"
               onClick={() => toggleSection('kept')}
-              className="w-full flex items-center justify-between text-emerald-400 font-extrabold text-[11px] uppercase tracking-wider pb-1.5 border-b border-gray-800/80"
+              className="w-full flex items-center justify-between text-emerald-400 font-extrabold text-[11px] font-mono uppercase tracking-[0.15em] pb-1.5 border-b border-void-line/80"
             >
               <span className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
@@ -160,7 +160,7 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
             {openSections.kept && (
               <div className="space-y-1.5">
                 {layers.kept.length === 0 ? (
-                  <div className="p-2 rounded bg-[#121215] text-center text-[10px] text-gray-400">
+                  <div className="p-2 rounded bg-void-deep text-center text-[10px] text-mist">
                     0 Raw Stems Kept (Cleared for Pro Remix)
                   </div>
                 ) : (
@@ -169,12 +169,12 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                       key={stem.id}
                       className={`p-2 rounded-md border text-xs space-y-1 ${
                         stem.muted
-                          ? 'bg-[#121215] border-gray-800 opacity-60'
-                          : 'bg-[#16161C] border-gray-800'
+                          ? 'bg-void-deep border-void-line opacity-60'
+                          : 'bg-[#16161C] border-void-line'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-extrabold text-[11px] text-gray-200 truncate flex items-center space-x-1">
+                        <span className="font-extrabold text-[11px] text-fog truncate flex items-center space-x-1">
                           <Radio className="w-3 h-3 text-emerald-400 flex-shrink-0" />
                           <span className="truncate">{stem.name}</span>
                         </span>
@@ -182,7 +182,7 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                           type="button"
                           onClick={() => handleKeptToggleMute(stem.id)}
                           className={`px-1.5 py-0.5 rounded text-[9px] font-extrabold uppercase ${
-                            stem.muted ? 'bg-rose-950 text-rose-300' : 'bg-gray-800 text-gray-400'
+                            stem.muted ? 'bg-rose-950 text-rose-300' : 'bg-void-raised text-mist'
                           }`}
                         >
                           {stem.muted ? 'Muted' : 'Mute'}
@@ -197,9 +197,9 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                           value={stem.volume}
                           onChange={(e) => handleKeptVolume(stem.id, parseFloat(e.target.value))}
                           disabled={stem.muted}
-                          className="w-full accent-emerald-400 h-1 bg-gray-800 rounded cursor-pointer"
+                          className="w-full accent-emerald-400 h-1 bg-void-raised rounded cursor-pointer"
                         />
-                        <span className="text-[9px] text-gray-400 font-mono w-6 text-right">
+                        <span className="text-[9px] text-mist font-mono w-6 text-right">
                           {Math.round(stem.volume * 100)}%
                         </span>
                       </div>
@@ -213,14 +213,14 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
 
         {/* 2. AI SYNTHESIZED (ADDED) */}
         {(activeTab === 'all' || activeTab === 'added') && (
-          <div className="rounded-lg bg-[#0E0E11] border border-cyan-500/30 p-2.5 space-y-2">
+          <div className="rounded-lg bg-void-deep border border-fuchsia-500/30 p-2.5 space-y-2">
             <button
               type="button"
               onClick={() => toggleSection('added')}
-              className="w-full flex items-center justify-between text-cyan-400 font-extrabold text-[11px] uppercase tracking-wider pb-1.5 border-b border-gray-800/80"
+              className="w-full flex items-center justify-between text-fuchsia-400 font-extrabold text-[11px] font-mono uppercase tracking-[0.15em] pb-1.5 border-b border-void-line/80"
             >
               <span className="flex items-center space-x-1.5">
-                <PlusCircle className="w-3.5 h-3.5 text-cyan-400" />
+                <PlusCircle className="w-3.5 h-3.5 text-fuchsia-400" />
                 <span>ADDED SYNTHS ({layers.added.length})</span>
               </span>
               {openSections.added ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -233,20 +233,20 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                     key={added.id}
                     className={`p-2 rounded-md border text-xs space-y-1 ${
                       added.enabled
-                        ? 'bg-cyan-950/40 border-cyan-500/40'
-                        : 'bg-[#121215] border-gray-800 opacity-60'
+                        ? 'bg-fuchsia-950/40 border-fuchsia-500/40'
+                        : 'bg-void-deep border-void-line opacity-60'
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-[11px] text-cyan-200 truncate flex items-center space-x-1">
-                        <Sparkles className="w-3 h-3 text-cyan-400 flex-shrink-0" />
+                      <span className="font-extrabold text-[11px] text-fuchsia-200 truncate flex items-center space-x-1">
+                        <Sparkles className="w-3 h-3 text-fuchsia-400 flex-shrink-0" />
                         <span className="truncate">{added.name}</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAddedToggle(added.id)}
                         className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${
-                          added.enabled ? 'bg-cyan-400 text-black' : 'bg-gray-800 text-gray-400'
+                          added.enabled ? 'bg-fuchsia-400 text-black' : 'bg-void-raised text-mist'
                         }`}
                       >
                         {added.enabled ? 'ON' : 'OFF'}
@@ -261,9 +261,9 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                         value={added.volume}
                         onChange={(e) => handleAddedVolume(added.id, parseFloat(e.target.value))}
                         disabled={!added.enabled}
-                        className="w-full accent-cyan-400 h-1 bg-gray-800 rounded cursor-pointer"
+                        className="w-full accent-fuchsia-400 h-1 bg-void-raised rounded cursor-pointer"
                       />
-                      <span className="text-[9px] text-cyan-300 font-mono w-6 text-right font-bold">
+                      <span className="text-[9px] text-fuchsia-300 font-mono w-6 text-right font-bold">
                         {Math.round(added.volume * 100)}%
                       </span>
                     </div>
@@ -276,11 +276,11 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
 
         {/* 3. AI FILTERED OUT (REMOVED) */}
         {(activeTab === 'all' || activeTab === 'removed') && (
-          <div className="rounded-lg bg-[#0E0E11] border border-amber-500/30 p-2.5 space-y-2">
+          <div className="rounded-lg bg-void-deep border border-amber-500/30 p-2.5 space-y-2">
             <button
               type="button"
               onClick={() => toggleSection('removed')}
-              className="w-full flex items-center justify-between text-amber-400 font-extrabold text-[11px] uppercase tracking-wider pb-1.5 border-b border-gray-800/80"
+              className="w-full flex items-center justify-between text-amber-400 font-extrabold text-[11px] font-mono uppercase tracking-[0.15em] pb-1.5 border-b border-void-line/80"
             >
               <span className="flex items-center space-x-1.5">
                 <MinusCircle className="w-3.5 h-3.5 text-amber-400" />
@@ -297,11 +297,11 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                     className={`p-2 rounded-md border text-xs flex items-center justify-between ${
                       removed.restored
                         ? 'bg-amber-950/40 border-amber-500/50 text-amber-200'
-                        : 'bg-[#121215] border-gray-800 text-gray-400'
+                        : 'bg-void-deep border-void-line text-mist'
                     }`}
                   >
                     <div className="truncate pr-1">
-                      <span className={`font-bold text-[11px] block truncate ${removed.restored ? 'line-through opacity-70' : 'text-gray-300'}`}>
+                      <span className={`font-bold text-[11px] block truncate ${removed.restored ? 'line-through opacity-70' : 'text-fog'}`}>
                         {removed.name}
                       </span>
                     </div>
@@ -311,7 +311,7 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                       onClick={() => handleRemovedRestore(removed.id)}
                       className={`px-2 py-0.5 rounded text-[9px] font-extrabold uppercase flex items-center space-x-1 transition-all flex-shrink-0 ${
                         removed.restored
-                          ? 'bg-gray-800 text-gray-300'
+                          ? 'bg-void-raised text-fog'
                           : 'bg-gradient-to-r from-amber-600 to-orange-600 text-white shadow-sm'
                       }`}
                     >

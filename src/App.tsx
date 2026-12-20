@@ -418,7 +418,7 @@ export default function App() {
         {/* Middle Status Pill (when audio loaded) */}
         {originalBuffer && (
           <div className="hidden md:flex items-center space-x-2 text-[11px] bg-void-card px-3 py-1 rounded-full border border-void-line">
-            <span className="text-gray-400">
+            <span className="text-mist">
               Detected: <strong className="text-cyan-400 font-mono">{trackMeta?.detectedBpm} BPM</strong> |{' '}
               <strong className="text-violet-400 font-mono">{Math.round(duration)}s</strong> |{' '}
               <span className="text-emerald-400 font-semibold">Vocal Rebuild Active</span>
@@ -499,9 +499,9 @@ export default function App() {
 
           <section id="studio-tab-play" className={activeTab === 'play' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
           {/* 2. PLAYER - One Card, Two Compact Rows */}
-          <div id="now-playing-section" className="bg-[#141417] border border-[#1E1E22] rounded-xl p-3.5 shadow-lg space-y-3 relative overflow-hidden">
+          <div id="now-playing-section" className="bg-void-card border border-void-line rounded-xl p-3.5 shadow-lg space-y-3 relative overflow-hidden">
             {/* Row 1: Controls, Volume, Track Info & Time */}
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-800/80 pb-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-void-line/80 pb-2.5">
               {/* Transport Buttons */}
               <div className="flex items-center space-x-2">
                 <button
@@ -511,7 +511,7 @@ export default function App() {
                     if (isPlaying) pausePlayback();
                     else startPlayback();
                   }}
-                  className="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-cyan-500 hover:from-violet-500 hover:to-cyan-400 text-white flex items-center justify-center shadow-md transition-transform active:scale-95 cursor-pointer"
+                  className="w-9 h-9 rounded-full bg-gradient-to-tr from-violet-600 to-fuchsia-500 hover:from-violet-500 hover:to-fuchsia-400 text-white flex items-center justify-center shadow-md transition-transform active:scale-95 cursor-pointer"
                 >
                   {isPlaying ? <Pause className="w-4 h-4 fill-white" /> : <Play className="w-4 h-4 fill-white ml-0.5" />}
                 </button>
@@ -520,7 +520,7 @@ export default function App() {
                   id="stop-btn"
                   type="button"
                   onClick={stopPlayback}
-                  className="p-2 rounded-full bg-[#0E0E11] hover:bg-gray-800 border border-[#2A2A2E] text-gray-300 transition-colors cursor-pointer"
+                  className="p-2 rounded-full bg-void-deep hover:bg-void-raised border border-void-line text-fog transition-colors cursor-pointer"
                 >
                   <Square className="w-3.5 h-3.5 fill-current" />
                 </button>
@@ -531,8 +531,8 @@ export default function App() {
                   onClick={() => setIsLooping(!isLooping)}
                   className={`p-2 rounded-full border transition-colors cursor-pointer ${
                     isLooping
-                      ? 'bg-cyan-950 border-cyan-500 text-cyan-400'
-                      : 'bg-[#0E0E11] border-[#2A2A2E] text-gray-500'
+                      ? 'bg-fuchsia-950/70 border-fuchsia-500 text-fuchsia-300'
+                      : 'bg-void-deep border-void-line text-mist'
                   }`}
                 >
                   <Repeat className="w-3.5 h-3.5" />
@@ -540,13 +540,13 @@ export default function App() {
               </div>
 
               {/* Volume Slider */}
-              <div className="flex items-center space-x-1.5 bg-[#0E0E11] px-3 py-1 rounded-lg border border-[#2A2A2E]">
+              <div className="flex items-center space-x-1.5 bg-void-deep px-3 py-1 rounded-lg border border-void-line">
                 <button
                   type="button"
                   onClick={() => setIsMuted(!isMuted)}
-                  className="text-gray-400 hover:text-white cursor-pointer"
+                  className="text-mist hover:text-white cursor-pointer"
                 >
-                  {isMuted || volume === 0 ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-cyan-400" />}
+                  {isMuted || volume === 0 ? <VolumeX className="w-3.5 h-3.5 text-rose-400" /> : <Volume2 className="w-3.5 h-3.5 text-neon-soft" />}
                 </button>
                 <input
                   id="master-volume-slider"
@@ -559,16 +559,16 @@ export default function App() {
                     setVolume(parseFloat(e.target.value));
                     if (isMuted) setIsMuted(false);
                   }}
-                  className="w-20 accent-cyan-400 cursor-pointer h-1 bg-gray-900 rounded"
+                  className="w-20 accent-fuchsia-400 cursor-pointer h-1 bg-void-deep rounded"
                 />
-                <span className="text-[10px] font-mono text-gray-400 w-7 text-right font-bold">
+                <span className="text-[10px] font-mono text-mist w-7 text-right font-bold">
                   {isMuted ? '0%' : `${Math.round(volume * 100)}%`}
                 </span>
               </div>
 
               {/* Track Title, Artist, BPM & Edit Metadata Button */}
               <div className="flex items-center space-x-2 text-xs">
-                <div className="flex items-center space-x-1.5 bg-[#0E0E11] px-2.5 py-1 rounded-lg border border-gray-800">
+                <div className="flex items-center space-x-1.5 bg-void-deep px-2.5 py-1 rounded-lg border border-void-line">
                   <span className="font-extrabold text-white truncate max-w-[140px] sm:max-w-[200px]" id="active-track-name">
                     {trackMeta?.artist ? `${trackMeta.artist} - ` : ''}{trackMeta?.name}
                   </span>
@@ -577,7 +577,7 @@ export default function App() {
                   </span>
                 </div>
 
-                <span className="text-cyan-400 font-mono font-bold text-xs bg-[#0E0E11] px-2.5 py-1 rounded-lg border border-gray-800">
+                <span className="text-cyan-400 font-mono font-bold text-xs bg-void-deep px-2.5 py-1 rounded-lg border border-void-line">
                   {Math.floor(currentTime / 60)}:{(Math.floor(currentTime % 60)).toString().padStart(2, '0')} / {Math.floor(duration / 60)}:{(Math.floor(duration % 60)).toString().padStart(2, '0')}
                 </span>
 
@@ -587,12 +587,12 @@ export default function App() {
                   onClick={() => setIsEditingMetadata(!isEditingMetadata)}
                   className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-lg border text-xs font-bold transition-all cursor-pointer ${
                     isEditingMetadata
-                      ? 'bg-cyan-950 text-cyan-300 border-cyan-400'
-                      : 'bg-[#0E0E11] text-gray-300 hover:text-cyan-300 border-[#2A2A2E] hover:border-cyan-500/50'
+                      ? 'bg-fuchsia-950/70 text-fuchsia-300 border-fuchsia-400'
+                      : 'bg-void-deep text-fog hover:text-fuchsia-300 border-void-line hover:border-fuchsia-500/50'
                   }`}
                   title="Edit Song Title, Artist Name, and BPM value"
                 >
-                  <Edit3 className="w-3.5 h-3.5 text-cyan-400" />
+                  <Edit3 className="w-3.5 h-3.5 text-neon-soft" />
                   <span className="hidden sm:inline">Edit Metadata</span>
                 </button>
               </div>
@@ -600,14 +600,14 @@ export default function App() {
 
             {/* Edit Metadata Section within Player Card */}
             {isEditingMetadata && (
-              <div id="edit-metadata-section" className="bg-[#0E0E11] border border-cyan-500/40 rounded-xl p-3 space-y-2.5 animate-fadeIn">
-                <div className="flex items-center justify-between border-b border-gray-800/80 pb-2">
+              <div id="edit-metadata-section" className="bg-void-deep border border-fuchsia-500/40 rounded-xl p-3 space-y-2.5 animate-fadeIn">
+                <div className="flex items-center justify-between border-b border-void-line/80 pb-2">
                   <div className="flex items-center space-x-2">
-                    <Tag className="w-4 h-4 text-cyan-400" />
+                    <Tag className="w-4 h-4 text-neon-soft" />
                     <h4 className="text-xs font-black text-white uppercase tracking-wider">
                       Edit Track Metadata
                     </h4>
-                    <span className="text-[10px] text-gray-400 font-sans hidden sm:inline">
+                    <span className="text-[10px] text-mist font-sans hidden sm:inline">
                       Override title, artist, and tempo for export tag & file headers
                     </span>
                   </div>
@@ -615,9 +615,9 @@ export default function App() {
                     id="save-metadata-btn"
                     type="button"
                     onClick={() => setIsEditingMetadata(false)}
-                    className="flex items-center space-x-1 text-[11px] font-bold bg-cyan-950 text-cyan-300 border border-cyan-500/40 px-2.5 py-1 rounded-lg hover:bg-cyan-900 transition-colors cursor-pointer"
+                    className="flex items-center space-x-1 text-[11px] font-bold bg-fuchsia-950 text-fuchsia-300 border border-fuchsia-500/40 px-2.5 py-1 rounded-lg hover:bg-fuchsia-900 transition-colors cursor-pointer"
                   >
-                    <Check className="w-3 h-3 text-cyan-400" />
+                    <Check className="w-3 h-3 text-fuchsia-300" />
                     <span>Done Editing</span>
                   </button>
                 </div>
@@ -625,7 +625,7 @@ export default function App() {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {/* Song Title Field */}
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-gray-300 mb-1">
+                    <label className="block text-[10px] uppercase font-extrabold text-fog mb-1">
                       Song Title
                     </label>
                     <input
@@ -636,13 +636,13 @@ export default function App() {
                         setTrackMeta((prev) => (prev ? { ...prev, name: e.target.value } : null))
                       }
                       placeholder="e.g. Starlight Anthem"
-                      className="w-full bg-[#141418] border border-gray-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-medium"
+                      className="w-full bg-void-deep border border-void-line focus:border-fuchsia-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-medium"
                     />
                   </div>
 
                   {/* Artist Name Field */}
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-gray-300 mb-1">
+                    <label className="block text-[10px] uppercase font-extrabold text-fog mb-1">
                       Artist Name
                     </label>
                     <input
@@ -653,13 +653,13 @@ export default function App() {
                         setTrackMeta((prev) => (prev ? { ...prev, artist: e.target.value } : null))
                       }
                       placeholder="e.g. DJ Cosmo"
-                      className="w-full bg-[#141418] border border-gray-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-medium"
+                      className="w-full bg-void-deep border border-void-line focus:border-fuchsia-400 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none font-medium"
                     />
                   </div>
 
                   {/* Tempo BPM Value Field */}
                   <div>
-                    <label className="block text-[10px] uppercase font-extrabold text-gray-300 mb-1">
+                    <label className="block text-[10px] uppercase font-extrabold text-fog mb-1">
                       Tempo (BPM Value)
                     </label>
                     <div className="flex items-center space-x-2">
@@ -673,9 +673,9 @@ export default function App() {
                           const val = parseInt(e.target.value, 10);
                           setTrackMeta((prev) => (prev ? { ...prev, detectedBpm: isNaN(val) ? 128 : val } : null));
                         }}
-                        className="w-full bg-[#141418] border border-gray-700 focus:border-cyan-400 rounded-lg px-2.5 py-1.5 text-xs text-cyan-300 font-mono font-bold outline-none"
+                        className="w-full bg-void-deep border border-void-line focus:border-fuchsia-400 rounded-lg px-2.5 py-1.5 text-xs text-cyan-300 font-mono font-bold outline-none"
                       />
-                      <span className="text-[11px] font-mono text-cyan-400 font-bold bg-[#141418] px-2 py-1 rounded border border-gray-800">
+                      <span className="text-[11px] font-mono text-cyan-400 font-bold bg-void-card px-2 py-1 rounded border border-void-line">
                         BPM
                       </span>
                     </div>
@@ -696,14 +696,14 @@ export default function App() {
               />
 
               {processingStatus.isProcessing && (
-                <div className="absolute inset-0 bg-[#0A0A0C]/85 backdrop-blur-sm rounded-lg flex flex-col justify-center px-4 space-y-1 z-10">
-                  <div className="flex justify-between text-xs font-bold text-cyan-300">
+                <div className="absolute inset-0 bg-void-deep/85 backdrop-blur-sm rounded-lg flex flex-col justify-center px-4 space-y-1 z-10">
+                  <div className="flex justify-between text-xs font-bold text-fuchsia-300">
                     <span>{processingStatus.stage}...</span>
                     <span>{processingStatus.progress}%</span>
                   </div>
-                  <div className="w-full bg-gray-900 rounded-full h-1.5 overflow-hidden">
+                  <div className="w-full bg-void-deep rounded-full h-1.5 overflow-hidden">
                     <div
-                      className="bg-gradient-to-r from-violet-500 to-cyan-400 h-1.5 transition-all duration-300"
+                      className="bg-gradient-to-r from-violet-500 to-fuchsia-400 h-1.5 transition-all duration-300"
                       style={{ width: `${processingStatus.progress}%` }}
                     />
                   </div>

@@ -32,7 +32,7 @@ export const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
     const centerY = height / 2;
 
     // Draw background grid lines
-    ctx.strokeStyle = '#27272A';
+    ctx.strokeStyle = '#2e2447';
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(0, centerY);
@@ -53,7 +53,7 @@ export const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
       }
 
       const isPlayed = i <= progressX;
-      ctx.fillStyle = isPlayed ? '#06B6D4' : '#7C3AED';
+      ctx.fillStyle = isPlayed ? '#e879f9' : '#a855f7';
       ctx.globalAlpha = isPlayed ? 1.0 : 0.65;
 
       const barHeight = Math.max(3, (max - min) * centerY * 0.88);
@@ -63,7 +63,7 @@ export const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
 
     // Draw Playhead line with neon glow
     ctx.fillStyle = '#FFFFFF';
-    ctx.shadowColor = '#06B6D4';
+    ctx.shadowColor = '#e879f9';
     ctx.shadowBlur = 10;
     ctx.fillRect(progressX - 1, 0, 3, height);
     ctx.shadowBlur = 0;
@@ -87,7 +87,7 @@ export const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
       analyserNode.getByteFrequencyData(dataArray);
 
       // Draw subtle glowing frequency spectrum overlay at bottom
-      ctx.fillStyle = 'rgba(124, 58, 237, 0.25)';
+      ctx.fillStyle = 'rgba(232, 121, 249, 0.22)';
       const barWidth = (width / bufferLength) * 2.5;
       let x = 0;
 
@@ -122,8 +122,14 @@ export const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
 
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
+    // Tab panels hide with display:none (width 0); redraw when visible again.
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => resizeCanvas()) : null;
+    ro?.observe(container);
 
-    return () => window.removeEventListener('resize', resizeCanvas);
+    return () => {
+      window.removeEventListener('resize', resizeCanvas);
+      ro?.disconnect();
+    };
   }, [audioBuffer, currentTime, duration]);
 
   useEffect(() => {
@@ -160,15 +166,15 @@ export const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
   };
 
   return (
-    <div className="w-full bg-[#141417] border border-[#2A2A2E] rounded-2xl p-4 shadow-xl">
+    <div className="w-full bg-void-card border border-void-line rounded-2xl p-4 shadow-xl">
       <div className="flex items-center justify-between text-xs font-mono mb-2">
-        <span className="text-cyan-400 font-bold text-sm">{formatTime(currentTime)}</span>
-        <span className="text-xs uppercase tracking-wider text-gray-400 font-sans">Waveform Visualizer</span>
+        <span className="text-fuchsia-400 font-bold text-sm">{formatTime(currentTime)}</span>
+        <span className="text-xs font-mono uppercase tracking-[0.15em] text-mist font-sans">Waveform Visualizer</span>
         <span className="text-violet-400 font-bold text-sm">{formatTime(duration)}</span>
       </div>
 
       {/* Canvas Waveform Display */}
-      <div ref={containerRef} className="relative w-full cursor-pointer group rounded-xl overflow-hidden bg-[#0A0A0B] border border-[#2A2A2E] shadow-inner shadow-purple-950/20">
+      <div ref={containerRef} className="relative w-full cursor-pointer group rounded-xl overflow-hidden bg-void-deep border border-void-line shadow-inner shadow-purple-950/20">
         <canvas
           id="waveform-canvas"
           ref={canvasRef}
@@ -177,8 +183,8 @@ export const WaveformVisualizer: React.FC<WaveformVisualizerProps> = ({
         />
 
         {/* Hover overlay hint */}
-        <div className="absolute inset-0 bg-cyan-500/5 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity flex items-center justify-center">
-          <span className="text-xs text-cyan-300 font-mono bg-black/80 border border-cyan-500/30 px-3 py-1 rounded-full shadow-lg">
+        <div className="absolute inset-0 bg-fuchsia-500/5 opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity flex items-center justify-center">
+          <span className="text-xs text-fuchsia-300 font-mono bg-black/80 border border-fuchsia-500/30 px-3 py-1 rounded-full shadow-lg">
             Click to seek &bull; {formatTime(currentTime)} / {formatTime(duration)}
           </span>
         </div>
