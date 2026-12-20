@@ -116,6 +116,17 @@ export default function App() {
       document.getElementById(`studio-tab-${tab}`)?.scrollIntoView({ block: 'start' });
     });
   };
+  const onTabKeyDown = (e: React.KeyboardEvent, index: number) => {
+    let next: number | null = null;
+    if (e.key === 'ArrowRight') next = (index + 1) % STUDIO_TABS.length;
+    else if (e.key === 'ArrowLeft') next = (index - 1 + STUDIO_TABS.length) % STUDIO_TABS.length;
+    else if (e.key === 'Home') next = 0;
+    else if (e.key === 'End') next = STUDIO_TABS.length - 1;
+    if (next === null) return;
+    e.preventDefault();
+    switchTab(STUDIO_TABS[next].id);
+    document.querySelector<HTMLButtonElement>(`[data-tab="${STUDIO_TABS[next].id}"]`)?.focus();
+  };
 
   // Web Audio Context Refs
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -159,12 +170,12 @@ export default function App() {
     const defaultGenreLayers = GENRE_PRESETS[selectedGenre].defaultLayers;
     setActiveGenre(selectedGenre);
     setLayerState(defaultGenreLayers);
+    setActiveTab('play');
 
     await generateRemix(selectedGenre, buffer, fxSettings, defaultGenreLayers, vocalSettings, true);
     aiRequestSeqRef.current += 1;
     setAiAnalysis(null);
     setIsAiLoading(false);
-    setActiveTab('play');
   };
 
   // 2. Full Intelligent Remix Engine Generator
@@ -465,15 +476,19 @@ export default function App() {
           {/* STUDIO TABS + cross-tab render progress */}
           <div className="sticky top-11 z-30 -mx-3.5 md:-mx-4 px-3.5 md:px-4 bg-void/95 backdrop-blur-xl border-b border-void-line">
             <div className="flex items-center gap-1 overflow-x-auto whitespace-nowrap py-2" role="tablist" aria-label="Studio sections">
-              {STUDIO_TABS.map((tab) => (
+              {STUDIO_TABS.map((tab, index) => (
                 <button
                   key={tab.id}
+                  id={`tab-${tab.id}`}
                   type="button"
                   role="tab"
                   data-tab={tab.id}
+                  aria-controls={`studio-tab-${tab.id}`}
                   aria-selected={activeTab === tab.id}
+                  tabIndex={activeTab === tab.id ? 0 : -1}
                   onClick={() => switchTab(tab.id)}
-                  className={`min-h-[44px] px-3.5 rounded-full font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer ${
+                  onKeyDown={(e) => onTabKeyDown(e, index)}
+                  className={`min-h-[44px] px-3.5 rounded-full font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-400 ${
                     activeTab === tab.id
                       ? 'text-neon-soft bg-fuchsia-500/15 shadow-[inset_0_-2px_0_#e879f9]'
                       : 'text-mist hover:text-fog'
@@ -499,7 +514,7 @@ export default function App() {
             )}
           </div>
 
-          <section id="studio-tab-play" className={activeTab === 'play' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+          <section id="studio-tab-play" role="tabpanel" aria-labelledby="tab-play" className={activeTab === 'play' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
           {/* 2. PLAYER - One Card, Two Compact Rows */}
           <div id="now-playing-section" className="bg-void-card border border-void-line rounded-xl p-3.5 shadow-lg space-y-3 relative overflow-hidden">
             {/* Row 1: Controls, Volume, Track Info & Time */}
@@ -716,7 +731,7 @@ export default function App() {
           </section>
 
           {/* 3. GENRE SELECTOR - TABS & GRID */}
-          <section id="studio-tab-preset" className={activeTab === 'preset' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+          <section id="studio-tab-preset" role="tabpanel" aria-labelledby="tab-preset" className={activeTab === 'preset' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
           <GenreSelector
             activeGenre={activeGenre}
             onGenreSelect={handleGenreSelect}
@@ -725,7 +740,7 @@ export default function App() {
           </section>
 
           {/* 4. STUDIO CONTROLS - one tab each */}
-          <section id="studio-tab-vocals" className={activeTab === 'vocals' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+          <section id="studio-tab-vocals" role="tabpanel" aria-labelledby="tab-vocals" className={activeTab === 'vocals' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
             <div className="space-y-4">
               <VocalMagicStudio
                 vocalSettings={vocalSettings}
@@ -735,7 +750,7 @@ export default function App() {
               />
             </div>
           </section>
-          <section id="studio-tab-layers" className={activeTab === 'layers' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+          <section id="studio-tab-layers" role="tabpanel" aria-labelledby="tab-layers" className={activeTab === 'layers' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
             <div className="space-y-4">
               <AiRemixLayers
                 genreName={activeGenre}
@@ -745,7 +760,7 @@ export default function App() {
               />
             </div>
           </section>
-          <section id="studio-tab-fx" className={activeTab === 'fx' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+          <section id="studio-tab-fx" role="tabpanel" aria-labelledby="tab-fx" className={activeTab === 'fx' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
             <div className="space-y-4">
               <FxControls
                 fx={fxSettings}
@@ -757,7 +772,7 @@ export default function App() {
           </section>
 
           {/* 5. AI PRODUCER ASSISTANT - Collapsible */}
-          <section id="studio-tab-ai" className={activeTab === 'ai' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+          <section id="studio-tab-ai" role="tabpanel" aria-labelledby="tab-ai" className={activeTab === 'ai' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
           <AiProducerPanel
             defaultExpanded
             trackMeta={trackMeta}
@@ -769,7 +784,7 @@ export default function App() {
           </section>
 
           {/* 6. EXPORT MASTER TRACK - ABSOLUTE BOTTOM FOOTER */}
-          <section id="studio-tab-export" className={activeTab === 'export' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+          <section id="studio-tab-export" role="tabpanel" aria-labelledby="tab-export" className={activeTab === 'export' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
           <div className="pt-4 border-t border-void-line">
             <ExportModal
               remixedBuffer={remixedBuffer}
