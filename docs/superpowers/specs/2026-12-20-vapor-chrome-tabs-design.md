@@ -39,7 +39,9 @@ AI layers → FX → AI Producer → Export as one long page.
 ## 3. Non-goals
 
 - No feature additions/removals; no component internal redesigns
-  beyond color/type token swaps and the tab shell.
+  beyond color/type token swaps and the tab shell. One internal fix
+  is in scope: the WaveformVisualizer visibility redraw (§6.3),
+  required by `display:none` panels (owner-approved 2026-12-20).
 - No animated glitch loops, no strobing, no video/canvas effects.
 - No webfonts (offline APK): system sans + `ui-monospace` stacks only.
 - No changes to genre preset identity colors (`GENRE_ICONS` per-genre
@@ -96,7 +98,10 @@ Tailwind v4 `@theme` additions (values from approved mock A2):
   (secondary-strong text on void).
 - Utilities (plain classes in `@layer utilities` or `@utility`):
   - `.chrome-text`: white→lavender→pink→violet vertical gradient,
-    `background-clip: text` (hero title; also the in-app H1).
+    `background-clip: text`. Applied only to the upload-screen hero
+    title gradient span (AudioUploader H1, `src/components/AudioUploader.tsx:186`);
+    the compact app-header wordmark stays flat fog color (chrome is
+    unreadable at that size).
   - `.glitch-split`: `text-shadow: 1.5px 0 rgba(244,114,182,.55),
     -1.5px 0 rgba(34,211,238,.55)` — selected preset name + hero only.
   - `.bg-atmosphere`: page background = radial violet glow at top +
@@ -137,6 +142,26 @@ In `App.tsx` studio view, replace sequential sections with:
 - **Defaults:** new track load → Play tab. Genre change while on
   non-Play tabs stays put (no forced jumps). Tab choice is
   session-only state (not persisted).
+- **Render progress on every tab (owner-approved 2026-12-20):** a slim
+  progress strip under the sticky tab bar shows `processingStatus`
+  (stage + %) whenever a render is active, regardless of tab.
+  Transport stays on Play (no mini-transport in v1).
+- **Scroll:** switching tabs scrolls the new panel's top into view
+  just below the sticky header+tab bar (no per-tab scroll restore).
+- **Panel width:** tab panels are wrapped at `max-w-4xl mx-auto`
+  like the upload screen — no full-bleed stretch on desktop.
+- **AI tab:** `AiProducerPanel` gains an optional `defaultExpanded`
+  prop (owner-approved); the studio passes it so the AI tab opens
+  showing key/model settings. Collapse toggle still works.
+- **Glitch nodes (pinned):** `.glitch-split` only on the selected
+  preset card's title — AudioUploader grid card (`:249` area) and
+  GenreSelector card titles (`:128` genres / `:189` artists) — never
+  the header style pill or card footers.
+- **Waveform visibility fix (owner-approved exception, §3):**
+  `WaveformVisualizer` redraws when its container regains non-zero
+  width (ResizeObserver or equivalent reveal redraw), so returning
+  to Play while paused never leaves a blank canvas. No other
+  behavior change.
 - Upload screen (no track) unchanged: theme-only reskin, no tabs.
 
 ### 6.4 Delivery artifacts
@@ -179,3 +204,7 @@ In `App.tsx` studio view, replace sequential sections with:
    new skin and committed.
 5. All changes committed and pushed to `main`; GitHub Release asset
    updated per §6.4 decision.
+6. During a render triggered from any non-Play tab, the progress
+   strip under the tab bar shows stage + %; it clears on completion.
+7. Waveform renders correctly after switching away and back to Play
+   while paused (no blank canvas, no window resize needed).
