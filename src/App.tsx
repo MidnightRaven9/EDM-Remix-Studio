@@ -378,17 +378,18 @@ export default function App() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0A0A0C] text-white flex flex-col font-sans selection:bg-cyan-500/30 selection:text-cyan-200">
+    <div className="min-h-screen bg-void bg-void-glow text-fog flex flex-col font-sans selection:bg-fuchsia-500/30 selection:text-fuchsia-200">
+      <div aria-hidden="true" className="scanlines pointer-events-none fixed inset-0 z-40" />
       {/* 1. HEADER - Single Compact Row (Reduced height by 50%) */}
-      <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#0A0A0C]/90 border-b border-[#1E1E22] px-4 py-2 flex items-center justify-between gap-3">
+      <header className="sticky top-0 z-50 backdrop-blur-xl bg-void/90 border-b border-void-line px-4 py-2 flex items-center justify-between gap-3">
         {/* Left: Logo */}
         <div className="flex items-center gap-2 flex-shrink-0">
-          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-600 to-cyan-500 flex items-center justify-center shadow-md">
+          <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-purple-600 to-fuchsia-500 flex items-center justify-center shadow-md">
             <Music className="w-4 h-4 text-white" />
           </div>
-          <h1 className="font-extrabold text-sm flex items-center gap-1.5 text-white">
+          <h1 className="font-extrabold text-sm flex items-center gap-1.5 text-fog">
             <span>EDM Remix Studio</span>
-            <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-purple-600/30 text-purple-300 border border-purple-500/30 font-bold uppercase hidden sm:inline">
+            <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-fuchsia-600/20 text-fuchsia-300 border border-fuchsia-500/30 font-bold uppercase hidden sm:inline">
               AI DSP
             </span>
           </h1>
@@ -396,14 +397,14 @@ export default function App() {
 
         {/* Middle Status Pill (when audio loaded) */}
         {originalBuffer && (
-          <div className="hidden md:flex items-center space-x-2 text-[11px] bg-[#141417] px-3 py-1 rounded-full border border-[#2A2A2E]">
+          <div className="hidden md:flex items-center space-x-2 text-[11px] bg-void-card px-3 py-1 rounded-full border border-void-line">
             <span className="text-gray-400">
               Detected: <strong className="text-cyan-400 font-mono">{trackMeta?.detectedBpm} BPM</strong> |{' '}
               <strong className="text-violet-400 font-mono">{Math.round(duration)}s</strong> |{' '}
               <span className="text-emerald-400 font-semibold">Vocal Rebuild Active</span>
             </span>
             <span className="text-gray-600">|</span>
-            <span className="px-2 py-0.5 rounded-full bg-cyan-950 border border-cyan-500/40 text-cyan-300 font-extrabold uppercase text-[10px]">
+            <span className="px-2 py-0.5 rounded-full bg-fuchsia-950/60 border border-fuchsia-400/40 text-fuchsia-300 font-extrabold uppercase text-[10px]">
               Style: {activeGenre}
             </span>
           </div>
@@ -419,9 +420,9 @@ export default function App() {
               setOriginalBuffer(null);
               setRemixedBuffer(null);
             }}
-            className="text-xs bg-[#1A1A1E] hover:bg-[#25252A] border border-[#2A2A2E] px-3 py-1 rounded-full font-bold transition-all flex items-center gap-1 cursor-pointer flex-shrink-0"
+            className="text-xs bg-void-raised hover:bg-void-line/30 border border-void-line px-3 py-1 rounded-full font-bold transition-all flex items-center gap-1 cursor-pointer flex-shrink-0"
           >
-            <UploadCloud className="w-3.5 h-3.5 text-cyan-400" />
+            <UploadCloud className="w-3.5 h-3.5 text-neon-soft" />
             <span>Load New Audio</span>
           </button>
         )}

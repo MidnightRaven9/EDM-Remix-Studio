@@ -1,1 +1,40 @@
 @import "tailwindcss";
+
+@theme {
+  --color-void: #0d0817;
+  --color-void-deep: #0a0714;
+  --color-void-card: #141020;
+  --color-void-raised: #1b1429;
+  --color-void-line: #2e2447;
+  --color-neon: #e879f9;
+  --color-neon-soft: #f0abfc;
+  --color-mist: #a5a0c0;
+  --color-fog: #d8d3e8;
+}
+
+@layer utilities {
+  .chrome-text {
+    background: linear-gradient(180deg, #ffffff 0%, #ddd6fe 40%, #e879f9 75%, #a855f7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .glitch-split {
+    text-shadow: 1.5px 0 rgba(244, 114, 182, 0.55), -1.5px 0 rgba(34, 211, 238, 0.55);
+  }
+  .bg-void-glow {
+    background-image: radial-gradient(ellipse 90% 45% at 50% -10%, rgba(168, 85, 247, 0.28), transparent 65%);
+  }
+  .scanlines {
+    background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255, 255, 255, 0.018) 3px 4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scanlines {
+    display: none;
+  }
+  .glitch-split {
+    text-shadow: none;
+  }
+}

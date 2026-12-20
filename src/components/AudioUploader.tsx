@@ -180,13 +180,13 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
     <div className="w-full max-w-4xl mx-auto py-6 px-4 space-y-8">
       {/* Header */}
       <div className="text-center">
-        <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-gradient-to-br from-violet-600/20 to-cyan-500/20 border border-violet-500/30 mb-3 shadow-lg shadow-violet-900/20">
-          <Music className="w-8 h-8 text-violet-400" />
+        <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-gradient-to-br from-violet-600/20 to-fuchsia-500/20 border border-fuchsia-500/30 mb-3 shadow-lg shadow-fuchsia-950/40">
+          <Music className="w-8 h-8 text-fuchsia-300" />
         </div>
         <h1 className="text-3xl md:text-5xl font-extrabold text-white tracking-tight">
-          EDM Remix <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">Studio</span>
+          EDM Remix <span className="chrome-text">Studio</span>
         </h1>
-        <p className="mt-2 text-gray-400 text-sm md:text-base max-w-lg mx-auto">
+        <p className="mt-2 text-mist text-sm md:text-base max-w-lg mx-auto">
           Intelligent AI producer full song editing. Select your target EDM genre style and drop any track.
         </p>
       </div>
@@ -246,7 +246,7 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
                   </span>
                 </div>
 
-                <h3 className="text-sm font-bold text-white group-hover:text-cyan-300 transition-colors truncate">
+                <h3 className={`${isSelected ? 'glitch-split ' : ''}text-sm font-bold text-white group-hover:text-fuchsia-300 transition-colors truncate`}>
                   {g.id} Style
                 </h3>
                 <p className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider mt-0.5">
