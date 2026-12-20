@@ -15,6 +15,17 @@ function safePos(val: unknown, fallback: number = 1.0, min: number = 0.0001): nu
   return Math.max(min, num);
 }
 
+// Disconnect a finished source's whole chain so OfflineAudioContext's live
+// graph stays bounded while rendering long tracks (ended-but-connected
+// nodes otherwise cost a graph walk per render quantum -> quadratic time).
+function autoDisconnect(source: AudioScheduledSourceNode, ...nodes: AudioNode[]) {
+  source.onended = () => {
+    for (const n of [source, ...nodes]) {
+      try { n.disconnect(); } catch { /* already disconnected */ }
+    }
+  };
+}
+
 export const GENRE_PRESETS: Record<GenreType, GenreInfo> = {
   Zedd: {
     id: 'Zedd',
@@ -498,6 +509,30 @@ export const GENRE_PRESETS: Record<GenreType, GenreInfo> = {
 /**
  * Renders a new remixed AudioBuffer using Web Audio OfflineAudioContext.
  */
+// Pre-render one pattern cycle (all drum/bass/arp recipes repeat with a
+// period dividing 12 beats) and loop it in the main render. Scheduling
+// per-note oscillators for a whole track made startRendering() take
+// minutes on long files: graph cost grows with total node count.
+async function renderPatternLoop(
+  ctx: OfflineAudioContext,
+  cycleDuration: number,
+  schedule: (tempCtx: OfflineAudioContext) => void,
+): Promise<AudioBuffer> {
+  const len = Math.max(1, Math.floor(ctx.sampleRate * cycleDuration));
+  const temp = new OfflineAudioContext(ctx.destination.channelCount, len, ctx.sampleRate);
+  schedule(temp);
+  return temp.startRendering();
+}
+
+function playLoopedBuffer(ctx: OfflineAudioContext, buffer: AudioBuffer, duration: number) {
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+  src.loop = true;
+  src.connect(ctx.destination);
+  src.start(0);
+  src.stop(duration);
+}
+
 export async function renderRemixAudioBuffer(
   sourceBuffer: AudioBuffer,
   genre: GenreInfo,
@@ -670,25 +705,35 @@ export async function renderRemixAudioBuffer(
   // 2. SYNTHESIZE DYNAMIC ADDED INSTRUMENT LAYERS BASED ON USER TOGGLES & GENRE
   onProgress?.(55, `Synthesizing Intelligent ${genre.name} Drums, Bass & Arp Layers...`);
 
-  // Synthesize Added Drum Layers
+  // Synthesize Added Drum Layers (pre-rendered 12-beat loop; see helper note)
+  const cycleDuration = 12 * (60 / bpm);
   const kickLayer = currentLayers.added.find((a) => a.type === 'kick');
   if (kickLayer ? kickLayer.enabled : true) {
     const kickVol = (kickLayer ? kickLayer.volume : 1.0) * fx.kickVolume;
-    synthesizeEDMDrumTrack(offlineCtx, genre, bpm, outputDuration, kickVol);
+    const drumLoop = await renderPatternLoop(offlineCtx, cycleDuration, (c) =>
+      synthesizeEDMDrumTrack(c, genre, bpm, cycleDuration, kickVol),
+    );
+    playLoopedBuffer(offlineCtx, drumLoop, outputDuration);
   }
 
   // Synthesize Added Sub-Bass & Wobble Layers
   const subBassLayer = currentLayers.added.find((a) => a.type === 'subbass' || a.type === 'wobble');
   if (subBassLayer ? subBassLayer.enabled : true) {
     const bassVol = subBassLayer ? subBassLayer.volume : 1.0;
-    synthesizeGenreBassline(offlineCtx, genre, bpm, outputDuration, bassVol);
+    const bassLoop = await renderPatternLoop(offlineCtx, cycleDuration, (c) =>
+      synthesizeGenreBassline(c, genre, bpm, cycleDuration, bassVol),
+    );
+    playLoopedBuffer(offlineCtx, bassLoop, outputDuration);
   }
 
   // Synthesize Added Synth Arps & Supersaws
   const synthArpLayer = currentLayers.added.find((a) => a.type === 'synth_arp' || a.type === 'pads');
   if (synthArpLayer ? synthArpLayer.enabled : true) {
     const synthVol = synthArpLayer ? synthArpLayer.volume : 0.8;
-    synthesizeGenreSynthArp(offlineCtx, genre, bpm, outputDuration, synthVol);
+    const arpLoop = await renderPatternLoop(offlineCtx, cycleDuration, (c) =>
+      synthesizeGenreSynthArp(c, genre, bpm, cycleDuration, synthVol),
+    );
+    playLoopedBuffer(offlineCtx, arpLoop, outputDuration);
   }
 
   // 3. VOCAL MAGIC STUDIO ENGINE (Auto-tune, Stutters, Chops, Key pitch, Ad-libs)
@@ -706,7 +751,16 @@ export async function renderRemixAudioBuffer(
   sourceNode.start(0);
 
   onProgress?.(90, 'Rendering Master Audio Stream...');
-  const renderedBuffer = await offlineCtx.startRendering();
+  let renderTimeout: ReturnType<typeof setTimeout>;
+  const renderedBuffer = await Promise.race([
+    offlineCtx.startRendering(),
+    new Promise<never>((_, reject) => {
+      renderTimeout = setTimeout(
+        () => reject(new Error('Render timed out — this device could not finish in 5 minutes. Try a shorter track or another preset.')),
+        300000,
+      );
+    }),
+  ]).finally(() => clearTimeout(renderTimeout));
   onProgress?.(100, 'Remix Rendered Successfully!');
 
   return renderedBuffer;
@@ -784,6 +838,7 @@ function triggerSynthKick(ctx: OfflineAudioContext, destination: AudioNode, time
   osc.connect(gain);
   gain.connect(destination);
 
+  autoDisconnect(osc, gain);
   osc.start(time);
   osc.stop(time + 0.25);
 }
@@ -802,6 +857,7 @@ function triggerSynthSnare(ctx: OfflineAudioContext, destination: AudioNode, tim
   osc.connect(oscGain);
   oscGain.connect(destination);
 
+  autoDisconnect(osc, oscGain);
   osc.start(time);
   osc.stop(time + 0.1);
 
@@ -828,6 +884,7 @@ function triggerSynthSnare(ctx: OfflineAudioContext, destination: AudioNode, tim
   filter.connect(noiseGain);
   noiseGain.connect(destination);
 
+  autoDisconnect(whiteNoise, filter, noiseGain);
   whiteNoise.start(time);
   whiteNoise.stop(time + 0.18);
 }
@@ -856,6 +913,7 @@ function triggerSynthHiHat(ctx: OfflineAudioContext, destination: AudioNode, tim
   filter.connect(gain);
   gain.connect(destination);
 
+  autoDisconnect(whiteNoise, filter, gain);
   whiteNoise.start(time);
   whiteNoise.stop(time + duration);
 }
@@ -918,6 +976,7 @@ function synthesizeGenreBassline(
 
       subOsc.connect(subGain);
       subGain.connect(masterBassGain);
+      autoDisconnect(subOsc, subGain);
       subOsc.start(time);
       subOsc.stop(time + beatTime * 0.95);
     } else if (genre.id === 'Skrillex') {
@@ -952,6 +1011,7 @@ function synthesizeGenreBassline(
         filter.connect(gain);
         gain.connect(masterBassGain);
 
+        autoDisconnect(carrier, modulator, modGain, filter, gain);
         modulator.start(time);
         carrier.start(time);
         modulator.stop(time + beatTime * 0.95);
@@ -986,12 +1046,14 @@ function synthesizeGenreBassline(
         growlOsc.connect(growlFilter);
         growlFilter.connect(growlGain);
         growlGain.connect(masterBassGain);
+        autoDisconnect(growlOsc, growlFilter, growlGain);
         growlOsc.start(time);
         growlOsc.stop(time + beatTime * 0.85);
       }
 
       subOsc.connect(subGain);
       subGain.connect(masterBassGain);
+      autoDisconnect(subOsc, subGain);
       subOsc.start(time);
       subOsc.stop(time + beatTime * 0.9);
     } else if (genre.id === 'Zomboy') {
@@ -1016,6 +1078,7 @@ function synthesizeGenreBassline(
         osc.connect(filter);
         filter.connect(gain);
         gain.connect(masterBassGain);
+        autoDisconnect(osc, filter, gain);
         osc.start(time);
         osc.stop(time + beatTime * 0.9);
       }
@@ -1034,6 +1097,7 @@ function synthesizeGenreBassline(
 
         subOsc.connect(subGain);
         subGain.connect(masterBassGain);
+        autoDisconnect(subOsc, subGain);
         subOsc.start(time);
         subOsc.stop(time + beatTime * 1.8);
       }
@@ -1054,6 +1118,7 @@ function synthesizeGenreBassline(
       subOsc.connect(filter);
       filter.connect(subGain);
       subGain.connect(masterBassGain);
+      autoDisconnect(subOsc, filter, subGain);
       subOsc.start(time);
       subOsc.stop(time + beatTime * 0.85);
     } else if (genre.id === 'Techno') {
@@ -1074,6 +1139,7 @@ function synthesizeGenreBassline(
         subOsc.connect(filter);
         filter.connect(subGain);
         subGain.connect(masterBassGain);
+        autoDisconnect(subOsc, filter, subGain);
         subOsc.start(time + s * sixteenth);
         subOsc.stop(time + (s + 0.9) * sixteenth);
       }
@@ -1089,6 +1155,7 @@ function synthesizeGenreBassline(
 
       subOsc.connect(subGain);
       subGain.connect(masterBassGain);
+      autoDisconnect(subOsc, subGain);
       subOsc.start(time);
       subOsc.stop(time + beatTime * 0.9);
     }
@@ -1141,6 +1208,7 @@ function synthesizeGenreSynthArp(
             filter.connect(gain);
             gain.connect(arpGain);
 
+            autoDisconnect(osc, filter, gain);
             osc.start(time);
             osc.stop(time + beatTime * 1.85);
           });
@@ -1168,6 +1236,7 @@ function synthesizeGenreSynthArp(
         filter.connect(gain);
         gain.connect(arpGain);
 
+        autoDisconnect(osc, filter, gain);
         osc.start(time + s * sixteenth);
         osc.stop(time + (s + 0.75) * sixteenth);
       }
@@ -1186,6 +1255,7 @@ function synthesizeGenreSynthArp(
 
         osc.connect(gain);
         gain.connect(arpGain);
+        autoDisconnect(osc, gain);
         osc.start(time);
         osc.stop(time + 0.15);
       }
@@ -1204,6 +1274,7 @@ function synthesizeGenreSynthArp(
 
         osc.connect(gain);
         gain.connect(arpGain);
+        autoDisconnect(osc, gain);
         osc.start(time + s * sixteenth);
         osc.stop(time + (s + 0.65) * sixteenth);
       }
@@ -1229,6 +1300,7 @@ function synthesizeGenreSynthArp(
         filter.connect(gain);
         gain.connect(arpGain);
 
+        autoDisconnect(osc, filter, gain);
         osc.start(time + s * sixteenth);
         osc.stop(time + (s + 0.85) * sixteenth);
       }
@@ -1280,6 +1352,7 @@ function synthesizeVocalChopper(
       bandpass.connect(gain);
       gain.connect(chopGain);
 
+      autoDisconnect(src, bandpass, gain);
       src.start(time + offset, sliceStart + (idx * 0.2) % (sourceBuffer.duration - 0.5), sixteenth * 1.8);
     });
   }
@@ -1431,6 +1504,7 @@ function renderVocalMagicEngine(
 
           src.connect(gain);
           gain.connect(vocalMasterGain);
+          autoDisconnect(src, gain);
           src.start(barStartTime, hookSampleStart, Math.min(hookSampleLength, barTime * 3.8));
         });
       } else {
@@ -1448,6 +1522,7 @@ function renderVocalMagicEngine(
 
             src.connect(gain);
             gain.connect(vocalMasterGain);
+            autoDisconnect(src, gain);
             src.start(chopTime, hookSampleStart, eighth);
           }
         });
@@ -1488,6 +1563,7 @@ function renderVocalMagicEngine(
         gain.connect(vocalMasterGain);
 
         const sliceOffset = Math.max(0, (hookSampleStart + (s * 0.12)) % Math.max(0.5, sourceBuffer.duration - 0.5));
+        autoDisconnect(src, filter, gain);
         src.start(chopTime, sliceOffset, sixteenth * 0.9);
       }
     }
@@ -1520,6 +1596,7 @@ function renderVocalMagicEngine(
             src.connect(dist);
             dist.connect(gain);
             gain.connect(vocalMasterGain);
+            autoDisconnect(src, dist, gain);
             src.start(stTime, Math.max(0, hookSampleStart + st * 0.05), sixteenth * 0.9);
           }
         });
@@ -1541,6 +1618,7 @@ function renderVocalMagicEngine(
 
               src.connect(gain);
               gain.connect(vocalMasterGain);
+              autoDisconnect(src, gain);
               src.start(stTime, Math.max(0, hookSampleStart + 0.1), sixteenth * 0.85);
             }
           } else {
@@ -1555,6 +1633,7 @@ function renderVocalMagicEngine(
 
             src.connect(gain);
             gain.connect(vocalMasterGain);
+            autoDisconnect(src, gain);
             src.start(t, hookSampleStart, beatTime * 0.85);
           }
         }
@@ -1574,6 +1653,7 @@ function renderVocalMagicEngine(
 
       src.connect(gain);
       gain.connect(vocalMasterGain);
+      autoDisconnect(src, gain);
       src.start(t, hookSampleStart, barTime * 1.5);
     }
   }
@@ -1596,6 +1676,7 @@ function renderVocalMagicEngine(
 
         src.connect(gain);
         gain.connect(vocalMasterGain);
+        autoDisconnect(src, gain);
         src.start(t, hookSampleStart, eighth);
       }
     });
@@ -1641,6 +1722,7 @@ function synthesizeGenreAdLibs(
       filter.connect(gain);
       gain.connect(destination);
 
+      autoDisconnect(osc, filter, gain);
       osc.start(time);
       osc.stop(time + 0.15);
     } else if (genre.id === 'Techno') {
@@ -1667,6 +1749,7 @@ function synthesizeGenreAdLibs(
       filter.connect(gain);
       gain.connect(destination);
 
+      autoDisconnect(noise, filter, gain);
       noise.start(time);
       noise.stop(time + 0.18);
     } else if (genre.id === 'Skrillex' || genre.id === 'Excision' || genre.id === 'Zomboy') {
@@ -1687,6 +1770,7 @@ function synthesizeGenreAdLibs(
       dist.connect(gain);
       gain.connect(destination);
 
+      autoDisconnect(osc, dist, gain);
       osc.start(time);
       osc.stop(time + 0.22);
     } else {
@@ -1704,6 +1788,7 @@ function synthesizeGenreAdLibs(
       osc.connect(gain);
       gain.connect(destination);
 
+      autoDisconnect(osc, gain);
       osc.start(time);
       osc.stop(time + 0.35);
     }
@@ -1764,6 +1849,7 @@ function synthesizeSyntheticVocalLine(
           f2.connect(gain);
           gain.connect(destination);
 
+          autoDisconnect(osc, f1, f2, gain);
           osc.start(t);
           osc.stop(t + 0.22);
         });
@@ -1793,6 +1879,7 @@ function synthesizeSyntheticVocalLine(
           formant.connect(gain);
           gain.connect(destination);
 
+          autoDisconnect(osc, formant, gain);
           osc.start(t);
           osc.stop(t + sixteenth * 1.7);
         }
@@ -1830,6 +1917,7 @@ function synthesizeSyntheticVocalLine(
       f2.connect(gain);
       gain.connect(destination);
 
+      autoDisconnect(osc, f1, f2, gain);
       osc.start(t);
       osc.stop(t + noteDuration);
     }

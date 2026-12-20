@@ -234,7 +234,7 @@ export default function App() {
         isProcessing: false,
         progress: 0,
         stage: '',
-        error: 'Failed to process audio buffer.',
+        error: err?.message ? String(err.message) : 'Failed to process audio buffer.',
       });
     }
   };
@@ -511,6 +511,9 @@ export default function App() {
                   />
                 </div>
               </div>
+            )}
+            {!processingStatus.isProcessing && processingStatus.error && (
+              <p className="pb-2 text-[11px] font-bold text-red-300">{processingStatus.error}</p>
             )}
           </div>
 
