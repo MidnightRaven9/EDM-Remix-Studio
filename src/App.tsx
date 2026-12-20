@@ -112,6 +112,7 @@ export default function App() {
   const switchTab = (tab: StudioTab) => {
     setActiveTab(tab);
     requestAnimationFrame(() => {
+      document.querySelector(`[data-tab="${tab}"]`)?.scrollIntoView({ inline: 'center', block: 'nearest' });
       document.getElementById(`studio-tab-${tab}`)?.scrollIntoView({ block: 'start' });
     });
   };
@@ -469,6 +470,7 @@ export default function App() {
                   key={tab.id}
                   type="button"
                   role="tab"
+                  data-tab={tab.id}
                   aria-selected={activeTab === tab.id}
                   onClick={() => switchTab(tab.id)}
                   className={`min-h-[44px] px-3.5 rounded-full font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer ${
