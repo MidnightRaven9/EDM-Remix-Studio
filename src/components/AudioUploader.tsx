@@ -225,18 +225,18 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
                   onSelectGenre(g.id);
                   setErrorMessage(null);
                 }}
-                className={`group relative p-3.5 rounded-xl border text-left transition-all duration-200 ${
+                className={`group relative p-3.5 rounded-xl border text-left transition-all duration-200 flex flex-col min-w-0 ${
                   isSelected
                     ? 'bg-gradient-to-br from-violet-900/50 to-fuchsia-950/60 border-fuchsia-400 ring-2 ring-fuchsia-400/30 shadow-lg shadow-[0_0_16px_rgba(232,121,249,0.25)] scale-[1.02]'
                     : 'bg-void-card border-void-line hover:border-void-line hover:bg-void-raised'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <div className="p-2 rounded-lg bg-void-deep border border-void-line group-hover:border-fuchsia-500/40">
+                  <div className="p-2 rounded-lg bg-void-deep border border-void-line group-hover:border-fuchsia-500/40 shrink-0">
                     {GENRE_ICONS[g.id]}
                   </div>
                   <span
-                    className={`text-[11px] font-mono px-2 py-0.5 rounded-full border ${
+                    className={`text-[11px] font-mono px-2 py-0.5 rounded-full border shrink-0 whitespace-nowrap ${
                       isSelected
                         ? 'bg-cyan-950 text-cyan-300 border-cyan-500/50 font-bold'
                         : 'bg-void-raised text-mist border-void-line'
@@ -246,10 +246,10 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
                   </span>
                 </div>
 
-                <h3 className={`${isSelected ? 'glitch-split ' : ''}text-sm font-bold text-white group-hover:text-fuchsia-300 transition-colors truncate`}>
+                <h3 className={`${isSelected ? 'glitch-split ' : ''}text-sm font-bold text-white group-hover:text-fuchsia-300 transition-colors leading-snug [text-wrap:balance]`}>
                   {g.id} Style
                 </h3>
-                <p className={`text-[10px] font-mono font-bold uppercase tracking-[0.15em] mt-0.5 ${isSelected ? 'text-neon-soft' : 'text-mist'}`}>
+                <p className={`text-[9px] sm:text-[10px] font-mono font-bold uppercase tracking-[0.12em] leading-snug mt-auto pt-1 ${isSelected ? 'text-neon-soft' : 'text-mist'}`}>
                   {g.artistTag}
                 </p>
 

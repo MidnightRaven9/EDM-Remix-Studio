@@ -111,18 +111,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             className={`p-2.5 rounded-lg flex items-center justify-between transition-all cursor-pointer ${
               exportFormat === 'WAV'
                 ? 'bg-gradient-to-r from-violet-800/80 to-violet-700/80 border border-violet-400/60 text-white shadow-md'
-                : 'text-mist hover:text-fog hover:bg-[#18181D]'
+                : 'text-mist hover:text-fog hover:bg-void-raised'
             }`}
           >
-            <div className="flex items-center space-x-2 text-left">
-              <FileAudio className={`w-4 h-4 ${exportFormat === 'WAV' ? 'text-fuchsia-300' : 'text-mist'}`} />
+            <div className="flex items-center space-x-2 text-left min-w-0">
+              <FileAudio className={`w-4 h-4 shrink-0 ${exportFormat === 'WAV' ? 'text-fuchsia-300' : 'text-mist'}`} />
               <div>
                 <div className="text-xs font-black tracking-wide">WAV</div>
-                <div className="text-[10px] text-fog font-sans">Uncompressed</div>
+                <div className="text-[10px] text-fog font-sans truncate">Uncompressed</div>
               </div>
             </div>
             <span
-              className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+              className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 whitespace-nowrap ${
                 exportFormat === 'WAV'
                   ? 'bg-violet-950 text-fuchsia-300 border-fuchsia-400/50'
                   : 'bg-void-deep text-mist border-void-line'
@@ -140,18 +140,18 @@ export const ExportModal: React.FC<ExportModalProps> = ({
             className={`p-2.5 rounded-lg flex items-center justify-between transition-all cursor-pointer ${
               exportFormat === 'MP3'
                 ? 'bg-gradient-to-r from-fuchsia-950/90 to-fuchsia-900/90 border border-fuchsia-400/60 text-white shadow-md'
-                : 'text-mist hover:text-fog hover:bg-[#18181D]'
+                : 'text-mist hover:text-fog hover:bg-void-raised'
             }`}
           >
-            <div className="flex items-center space-x-2 text-left">
-              <FileAudio className={`w-4 h-4 ${exportFormat === 'MP3' ? 'text-fuchsia-300' : 'text-mist'}`} />
+            <div className="flex items-center space-x-2 text-left min-w-0">
+              <FileAudio className={`w-4 h-4 shrink-0 ${exportFormat === 'MP3' ? 'text-fuchsia-300' : 'text-mist'}`} />
               <div>
                 <div className="text-xs font-black tracking-wide">MP3</div>
-                <div className="text-[10px] text-fuchsia-200/80 font-sans">320 kbps Quality</div>
+                <div className="text-[10px] text-fuchsia-200/80 font-sans truncate">320 kbps Quality</div>
               </div>
             </div>
             <span
-              className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border ${
+              className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded border shrink-0 whitespace-nowrap ${
                 exportFormat === 'MP3'
                   ? 'bg-fuchsia-950 text-fuchsia-300 border-fuchsia-400/50'
                   : 'bg-void-deep text-mist border-void-line'

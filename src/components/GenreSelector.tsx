@@ -56,11 +56,11 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center bg-void-deep p-1 rounded-lg border border-void-line self-start sm:self-auto text-xs font-bold">
+        <div className="flex items-center bg-void-deep p-1 rounded-lg border border-void-line self-start sm:self-auto text-xs font-bold max-w-full overflow-x-auto">
           <button
             type="button"
             onClick={() => setActiveTab('all')}
-            className={`px-3 py-1 rounded-md transition-all ${
+            className={`px-3 py-1 min-h-[36px] flex items-center whitespace-nowrap shrink-0 rounded-md transition-all ${
               activeTab === 'all'
                 ? 'bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white font-extrabold shadow-sm'
                 : 'text-mist hover:text-white'
@@ -71,7 +71,7 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('genres')}
-            className={`px-3 py-1 rounded-md transition-all flex items-center space-x-1 ${
+            className={`px-3 py-1 min-h-[36px] whitespace-nowrap shrink-0 rounded-md transition-all flex items-center space-x-1 ${
               activeTab === 'genres'
                 ? 'bg-fuchsia-500 text-white font-extrabold shadow-sm'
                 : 'text-mist hover:text-white'
@@ -83,7 +83,7 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
           <button
             type="button"
             onClick={() => setActiveTab('artists')}
-            className={`px-3 py-1 rounded-md transition-all flex items-center space-x-1 ${
+            className={`px-3 py-1 min-h-[36px] whitespace-nowrap shrink-0 rounded-md transition-all flex items-center space-x-1 ${
               activeTab === 'artists'
                 ? 'bg-violet-600 text-white font-extrabold shadow-sm'
                 : 'text-mist hover:text-white'

@@ -174,9 +174,9 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-extrabold text-[11px] text-fog truncate flex items-center space-x-1">
+                        <span className="font-extrabold text-[11px] text-fog flex items-center space-x-1 min-w-0 flex-1">
                           <Radio className="w-3 h-3 text-emerald-400 flex-shrink-0" />
-                          <span className="truncate">{stem.name}</span>
+                          <span className="leading-snug">{stem.name}</span>
                         </span>
                         <button
                           type="button"
@@ -238,14 +238,14 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="font-extrabold text-[11px] text-fuchsia-200 truncate flex items-center space-x-1">
+                      <span className="font-extrabold text-[11px] text-fuchsia-200 flex items-center space-x-1 min-w-0 flex-1">
                         <Sparkles className="w-3 h-3 text-fuchsia-400 flex-shrink-0" />
-                        <span className="truncate">{added.name}</span>
+                        <span className="leading-snug">{added.name}</span>
                       </span>
                       <button
                         type="button"
                         onClick={() => handleAddedToggle(added.id)}
-                        className={`px-2 py-0.5 rounded text-[9px] font-black uppercase ${
+                        className={`px-2 py-0.5 rounded text-[9px] font-black uppercase shrink-0 ${
                           added.enabled ? 'bg-fuchsia-400 text-black' : 'bg-void-raised text-mist'
                         }`}
                       >
@@ -300,8 +300,8 @@ export const AiRemixLayers: React.FC<AiRemixLayersProps> = ({
                         : 'bg-void-deep border-void-line text-mist'
                     }`}
                   >
-                    <div className="truncate pr-1">
-                      <span className={`font-bold text-[11px] block truncate ${removed.restored ? 'line-through opacity-70' : 'text-fog'}`}>
+                    <div className="min-w-0 flex-1 pr-1">
+                      <span className={`font-bold text-[11px] block leading-snug ${removed.restored ? 'line-through opacity-70' : 'text-fog'}`}>
                         {removed.name}
                       </span>
                     </div>

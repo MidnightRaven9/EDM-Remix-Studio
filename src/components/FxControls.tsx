@@ -25,7 +25,7 @@ export const FxControls: React.FC<FxControlsProps> = ({
   return (
     <div id="studio-fx-section" className="bg-void-card border border-void-line rounded-xl p-3.5 md:p-4 shadow-lg space-y-3">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-void-line/80 pb-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-void-line/80 pb-2.5">
         <div className="flex items-center space-x-2">
           <div className="p-1.5 rounded-lg bg-fuchsia-600/20 border border-fuchsia-500/30 text-fuchsia-400">
             <Sliders className="w-4 h-4 text-fuchsia-400" />
@@ -42,7 +42,7 @@ export const FxControls: React.FC<FxControlsProps> = ({
           type="button"
           onClick={onApplyFx}
           disabled={isProcessing}
-          className="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-[11px] font-mono uppercase tracking-[0.15em] flex items-center space-x-1 transition-all shadow-sm disabled:opacity-50 cursor-pointer"
+          className="px-3 py-1.5 rounded-lg bg-violet-600 hover:bg-violet-500 text-white font-extrabold text-[11px] font-mono uppercase tracking-[0.15em] flex items-center space-x-1 transition-all shadow-sm disabled:opacity-50 cursor-pointer whitespace-nowrap shrink-0"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isProcessing ? 'animate-spin' : ''}`} />
           <span>Apply Tweaks</span>
