@@ -1,9 +1,7 @@
 # EDM Remix Studio — Vapor Chrome Theme + Tabbed Studio Design
 
 Date: 2026-12-20
-Status: Pending owner approval (direction A2 "Vapor Chrome, balanced"
-picked by owner via visual companion, 2026-12-20; tabs added by owner
-request the same day)
+Status: Approved by owner 2026-12-20 (direction A2 + tabs; builder-check questions resolved by owner)
 Supersedes presentation only; parent spec
 `docs/superpowers/specs/2026-12-10-edm-remix-studio-flutter-rust-design.md`
 (web UI section) unchanged in behavior.
