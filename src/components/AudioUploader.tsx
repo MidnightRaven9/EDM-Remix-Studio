@@ -192,8 +192,8 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
       </div>
 
       {/* STEP 1: CHOOSE YOUR ARTIST STYLE */}
-      <div className="rounded-2xl bg-[#141418] border border-violet-500/20 p-6 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-800 pb-3">
+      <div className="rounded-2xl bg-void-card border border-void-line p-6 space-y-4 shadow-xl">
+        <div className="flex items-center justify-between border-b border-void-line pb-3">
           <div className="flex items-center space-x-2 text-white font-bold text-base md:text-lg">
             <span className="flex items-center justify-center w-7 h-7 rounded-full bg-violet-600 text-white font-black text-xs">
               1
@@ -201,7 +201,7 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
             <span>Choose Artist Style Engine</span>
           </div>
 
-          <span className="text-xs text-gray-400">
+          <span className="text-xs text-mist">
             {selectedGenre ? (
               <span className="text-emerald-400 font-semibold flex items-center space-x-1">
                 <CheckCircle2 className="w-4 h-4" />
@@ -227,19 +227,19 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
                 }}
                 className={`group relative p-3.5 rounded-xl border text-left transition-all duration-200 ${
                   isSelected
-                    ? 'bg-gradient-to-br from-violet-900/50 to-cyan-950/60 border-cyan-400 ring-2 ring-cyan-400/30 shadow-lg shadow-cyan-950/40 scale-[1.02]'
-                    : 'bg-[#1A1A20] border-gray-800 hover:border-gray-700 hover:bg-[#22222a]'
+                    ? 'bg-gradient-to-br from-violet-900/50 to-fuchsia-950/60 border-fuchsia-400 ring-2 ring-fuchsia-400/30 shadow-lg shadow-[0_0_16px_rgba(232,121,249,0.25)] scale-[1.02]'
+                    : 'bg-void-card border-void-line hover:border-void-line hover:bg-void-raised'
                 }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <div className="p-2 rounded-lg bg-[#141418] border border-gray-800 group-hover:border-gray-700">
+                  <div className="p-2 rounded-lg bg-void-deep border border-void-line group-hover:border-fuchsia-500/40">
                     {GENRE_ICONS[g.id]}
                   </div>
                   <span
                     className={`text-[11px] font-mono px-2 py-0.5 rounded-full border ${
                       isSelected
                         ? 'bg-cyan-950 text-cyan-300 border-cyan-500/50 font-bold'
-                        : 'bg-gray-800 text-gray-400 border-gray-700'
+                        : 'bg-void-raised text-mist border-void-line'
                     }`}
                   >
                     {g.defaultBpm} BPM
@@ -249,13 +249,13 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
                 <h3 className={`${isSelected ? 'glitch-split ' : ''}text-sm font-bold text-white group-hover:text-fuchsia-300 transition-colors truncate`}>
                   {g.id} Style
                 </h3>
-                <p className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider mt-0.5">
+                <p className={`text-[10px] font-mono font-bold uppercase tracking-[0.15em] mt-0.5 ${isSelected ? 'text-neon-soft' : 'text-mist'}`}>
                   {g.artistTag}
                 </p>
 
                 {isSelected && (
                   <div className="absolute top-2 right-2">
-                    <CheckCircle2 className="w-4 h-4 text-cyan-400" />
+                    <CheckCircle2 className="w-4 h-4 text-fuchsia-300" />
                   </div>
                 )}
               </button>
@@ -265,12 +265,12 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
       </div>
 
       {/* STEP 2: DROP YOUR AUDIO */}
-      <div className="rounded-2xl bg-[#141418] border border-violet-500/20 p-6 space-y-4 shadow-xl">
-        <div className="flex items-center justify-between border-b border-gray-800 pb-3">
+      <div className="rounded-2xl bg-void-card border border-void-line p-6 space-y-4 shadow-xl">
+        <div className="flex items-center justify-between border-b border-void-line pb-3">
           <div className="flex items-center space-x-2 text-white font-bold text-base md:text-lg">
             <span
               className={`flex items-center justify-center w-7 h-7 rounded-full font-black text-xs ${
-                selectedGenre ? 'bg-cyan-600 text-white' : 'bg-gray-800 text-gray-400'
+                selectedGenre ? 'bg-fuchsia-500 text-white' : 'bg-void-raised text-mist'
               }`}
             >
               2
@@ -302,10 +302,10 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
           }}
           className={`relative rounded-2xl border-2 border-dashed p-8 text-center transition-all duration-300 ${
             !selectedGenre
-              ? 'border-gray-800 bg-[#121215] opacity-50 cursor-not-allowed'
+              ? 'border-void-line bg-void-deep opacity-50 cursor-not-allowed'
               : dragActive
-              ? 'border-cyan-400 bg-cyan-950/30 scale-[1.01] shadow-xl shadow-cyan-900/30 cursor-pointer'
-              : 'border-violet-500/30 bg-[#1A1A20] hover:border-violet-400/60 hover:bg-[#222228] cursor-pointer'
+              ? 'border-fuchsia-400 bg-fuchsia-950/20 scale-[1.01] shadow-xl shadow-fuchsia-950/40 cursor-pointer'
+              : 'border-fuchsia-500/40 bg-void-card hover:border-fuchsia-400/60 hover:bg-void-raised cursor-pointer'
           }`}
         >
           <input
@@ -322,14 +322,14 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
             <div
               className={`p-4 rounded-full border transition-transform ${
                 selectedGenre
-                  ? 'bg-violet-950/60 border-violet-500/40 text-violet-300 group-hover:scale-110'
-                  : 'bg-gray-900 border-gray-800 text-gray-600'
+                  ? 'bg-fuchsia-950/50 border-fuchsia-500/40 text-neon-soft group-hover:scale-110'
+                  : 'bg-void-deep border-void-line text-mist'
               }`}
             >
               {selectedGenre ? (
-                <Upload className="w-8 h-8 text-cyan-400" />
+                <Upload className="w-8 h-8 text-neon-soft" />
               ) : (
-                <Lock className="w-8 h-8 text-gray-500" />
+                <Lock className="w-8 h-8 text-mist" />
               )}
             </div>
 
@@ -337,13 +337,13 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
               <p className="text-base md:text-lg font-semibold text-white">
                 {selectedGenre ? (
                   <>
-                    Drop audio to create <span className="text-cyan-400 underline underline-offset-4">{selectedGenre}</span> remix
+                    Drop audio to create <span className="text-neon-soft underline underline-offset-4">{selectedGenre}</span> remix
                   </>
                 ) : (
                   'Dropzone Disabled — Select a Remix Style Above'
                 )}
               </p>
-              <p className="text-xs text-gray-400 mt-1">
+              <p className="text-xs text-mist mt-1">
                 Supports MP3, WAV, OGG, M4A, FLAC & AIFF (Max 50MB)
               </p>
             </div>
@@ -362,12 +362,12 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
         )}
 
         {/* Demo track option */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-[#1A1A20] border border-gray-800">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 rounded-xl bg-void-card border border-void-line">
           <div className="flex items-center space-x-3 text-left">
-            <FileAudio className="w-5 h-5 text-violet-400 flex-shrink-0" />
+            <FileAudio className="w-5 h-5 text-fuchsia-300 flex-shrink-0" />
             <div>
-              <p className="text-sm font-medium text-gray-200">Don't have an audio file ready?</p>
-              <p className="text-xs text-gray-500">
+              <p className="text-sm font-medium text-fog">Don't have an audio file ready?</p>
+              <p className="text-xs text-mist">
                 Synthesize a demo chord track instantly and auto-remix into {selectedGenre || 'your chosen style'}.
               </p>
             </div>
@@ -380,11 +380,11 @@ export const AudioUploader: React.FC<AudioUploaderProps> = ({
             disabled={isLoading || isDemoLoading || !selectedGenre}
             className={`w-full sm:w-auto px-5 py-2.5 rounded-xl text-white font-semibold text-sm flex items-center justify-center space-x-2 transition-all shadow-md ${
               selectedGenre
-                ? 'bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 shadow-violet-900/30'
-                : 'bg-gray-800 opacity-50 cursor-not-allowed'
+                ? 'bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 shadow-violet-900/30'
+                : 'bg-void-raised opacity-50 cursor-not-allowed'
             }`}
           >
-            <Sparkles className="w-4 h-4 text-cyan-200" />
+            <Sparkles className="w-4 h-4 text-white" />
             <span>{isDemoLoading ? 'Synthesizing Demo...' : selectedGenre ? `Remix Demo as ${selectedGenre}` : 'Select Style First'}</span>
           </button>
         </div>

@@ -40,30 +40,30 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
   const showArtists = activeTab === 'all' || activeTab === 'artists';
 
   return (
-    <div id="select-genre-preset-section" className="bg-[#141417] border border-[#1E1E22] rounded-xl p-3.5 md:p-4 shadow-lg space-y-3">
+    <div id="select-genre-preset-section" className="bg-void-card border border-void-line rounded-xl p-3.5 md:p-4 shadow-lg space-y-3">
       {/* Header & Tabs */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-800/80 pb-3 gap-2">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-void-line/80 pb-3 gap-2">
         <div className="flex items-center space-x-2.5">
           <div className="p-1.5 rounded-lg bg-violet-600/20 border border-violet-500/30 text-violet-400">
-            <Sliders className="w-4 h-4 text-cyan-400" />
+            <Sliders className="w-4 h-4 text-neon-soft" />
           </div>
           <div>
             <h2 className="text-sm font-extrabold text-white tracking-wide">Select Genre & Artist Preset</h2>
-            <p className="text-[11px] text-gray-400">
+            <p className="text-[11px] text-mist">
               Pick from 14 Billboard EDM genres and legendary artist engines.
             </p>
           </div>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center bg-[#0E0E11] p-1 rounded-lg border border-gray-800 self-start sm:self-auto text-xs font-bold">
+        <div className="flex items-center bg-void-deep p-1 rounded-lg border border-void-line self-start sm:self-auto text-xs font-bold">
           <button
             type="button"
             onClick={() => setActiveTab('all')}
             className={`px-3 py-1 rounded-md transition-all ${
               activeTab === 'all'
-                ? 'bg-gradient-to-r from-cyan-500 to-violet-600 text-white font-extrabold shadow-sm'
-                : 'text-gray-400 hover:text-white'
+                ? 'bg-gradient-to-r from-fuchsia-500 to-violet-600 text-white font-extrabold shadow-sm'
+                : 'text-mist hover:text-white'
             }`}
           >
             All (14)
@@ -73,8 +73,8 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
             onClick={() => setActiveTab('genres')}
             className={`px-3 py-1 rounded-md transition-all flex items-center space-x-1 ${
               activeTab === 'genres'
-                ? 'bg-cyan-500 text-black font-extrabold shadow-sm'
-                : 'text-gray-400 hover:text-white'
+                ? 'bg-fuchsia-500 text-white font-extrabold shadow-sm'
+                : 'text-mist hover:text-white'
             }`}
           >
             <Disc className="w-3.5 h-3.5" />
@@ -86,7 +86,7 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
             className={`px-3 py-1 rounded-md transition-all flex items-center space-x-1 ${
               activeTab === 'artists'
                 ? 'bg-violet-600 text-white font-extrabold shadow-sm'
-                : 'text-gray-400 hover:text-white'
+                : 'text-mist hover:text-white'
             }`}
           >
             <UserCheck className="w-3.5 h-3.5" />
@@ -99,7 +99,7 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
       {showGenres && (
         <div className="space-y-2">
           {activeTab === 'all' && (
-            <div className="flex items-center space-x-1.5 text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">
+            <div className="flex items-center space-x-1.5 text-[11px] font-mono font-extrabold uppercase tracking-[0.15em] text-neon-soft">
               <Disc className="w-3.5 h-3.5" />
               <span>Billboard EDM Genres (8 Presets)</span>
             </div>
@@ -120,31 +120,31 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
                   onClick={() => onGenreSelect(genreId)}
                   className={`p-2.5 rounded-lg border text-left transition-all flex flex-col justify-between group cursor-pointer ${
                     isActive
-                      ? 'border-cyan-400 bg-gradient-to-br from-violet-950/70 via-[#161424] to-cyan-950/80 shadow-md ring-1 ring-cyan-400/50 scale-[1.01]'
-                      : 'border-[#2A2A2E] bg-[#0E0E11] hover:border-gray-700 hover:bg-[#16161A]'
+                      ? 'border-fuchsia-400 bg-gradient-to-br from-violet-950/70 via-void-deep to-fuchsia-950/80 shadow-md ring-1 ring-fuchsia-400/50 scale-[1.01]'
+                      : 'border-void-line bg-void-deep hover:border-void-line hover:bg-void-card'
                   } ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className={`text-[12px] font-extrabold ${isActive ? 'text-white' : 'text-gray-200 group-hover:text-white'}`}>
+                    <span className={`text-[12px] font-extrabold ${isActive ? 'text-white glitch-split' : 'text-fog group-hover:text-white'}`}>
                       {genreId}
                     </span>
                     {isActive ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-fuchsia-300 flex-shrink-0" />
                     ) : (
-                      <span className="text-[10px] font-mono font-bold text-gray-400 bg-gray-800/80 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-mono font-bold text-mist bg-void-raised px-1.5 py-0.5 rounded">
                         {preset.defaultBpm} BPM
                       </span>
                     )}
                   </div>
 
-                  <p className="text-[10px] text-gray-400 line-clamp-1 mb-1.5">
+                  <p className="text-[10px] text-mist line-clamp-1 mb-1.5">
                     {preset.signature}
                   </p>
 
-                  <div className="flex items-center justify-between text-[9px] pt-1 border-t border-gray-800/60">
-                    <span className="text-cyan-400 font-mono font-bold">{preset.artistTag}</span>
+                  <div className="flex items-center justify-between text-[9px] pt-1 border-t border-void-line/60">
+                    <span className="text-neon-soft font-mono font-bold">{preset.artistTag}</span>
                     {isActive && (
-                      <span className="text-cyan-300 font-mono font-bold bg-cyan-950 px-1 rounded border border-cyan-500/30">
+                      <span className="text-fuchsia-300 font-mono font-bold bg-fuchsia-950 px-1 rounded border border-fuchsia-500/30">
                         ACTIVE
                       </span>
                     )}
@@ -160,7 +160,7 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
       {showArtists && (
         <div className="space-y-2 pt-1">
           {activeTab === 'all' && (
-            <div className="flex items-center space-x-1.5 text-[11px] font-extrabold uppercase tracking-wider text-violet-400">
+            <div className="flex items-center space-x-1.5 text-[11px] font-mono font-extrabold uppercase tracking-[0.15em] text-neon-soft">
               <UserCheck className="w-3.5 h-3.5" />
               <span>Artist DNA Style Engines (6 Legendary Producers)</span>
             </div>
@@ -181,31 +181,31 @@ export const GenreSelector: React.FC<GenreSelectorProps> = ({
                   onClick={() => onGenreSelect(genreId)}
                   className={`p-2.5 rounded-lg border text-left transition-all flex flex-col justify-between group cursor-pointer ${
                     isActive
-                      ? 'border-violet-400 bg-gradient-to-br from-violet-950/90 via-[#1A1428] to-cyan-950/80 shadow-md ring-1 ring-violet-400/50 scale-[1.01]'
-                      : 'border-[#2A2A2E] bg-[#0E0E11] hover:border-gray-700 hover:bg-[#16161A]'
+                      ? 'border-fuchsia-400 bg-gradient-to-br from-violet-950/90 via-void-deep to-fuchsia-950/80 shadow-md ring-1 ring-fuchsia-400/50 scale-[1.01]'
+                      : 'border-void-line bg-void-deep hover:border-void-line hover:bg-void-card'
                   } ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
                 >
                   <div className="flex items-center justify-between mb-1">
-                    <span className={`text-[12px] font-extrabold ${isActive ? 'text-white' : 'text-gray-200 group-hover:text-white'}`}>
+                    <span className={`text-[12px] font-extrabold ${isActive ? 'text-white glitch-split' : 'text-fog group-hover:text-white'}`}>
                       {genreId} Engine
                     </span>
                     {isActive ? (
-                      <Zap className="w-3.5 h-3.5 text-violet-400 flex-shrink-0 animate-pulse" />
+                      <Zap className="w-3.5 h-3.5 text-fuchsia-300 flex-shrink-0 animate-pulse" />
                     ) : (
-                      <span className="text-[10px] font-mono font-bold text-gray-400 bg-gray-800/80 px-1.5 py-0.5 rounded">
+                      <span className="text-[10px] font-mono font-bold text-mist bg-void-raised px-1.5 py-0.5 rounded">
                         {preset.defaultBpm} BPM
                       </span>
                     )}
                   </div>
 
-                  <p className="text-[10px] text-gray-400 line-clamp-1 mb-1.5">
+                  <p className="text-[10px] text-mist line-clamp-1 mb-1.5">
                     {preset.signature}
                   </p>
 
-                  <div className="flex items-center justify-between text-[9px] pt-1 border-t border-gray-800/60">
-                    <span className="text-violet-400 font-mono font-bold">{preset.name}</span>
+                  <div className="flex items-center justify-between text-[9px] pt-1 border-t border-void-line/60">
+                    <span className="text-neon-soft font-mono font-bold">{preset.name}</span>
                     {isActive && (
-                      <span className="text-violet-300 font-mono font-bold bg-violet-950 px-1 rounded border border-violet-500/30">
+                      <span className="text-fuchsia-300 font-mono font-bold bg-fuchsia-950 px-1 rounded border border-fuchsia-500/30">
                         SELECTED
                       </span>
                     )}
