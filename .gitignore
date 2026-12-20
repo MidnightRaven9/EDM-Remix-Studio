@@ -13,3 +13,4 @@ coverage/
 *.keystore
 android/keystore.properties
 android/local.properties
+.superpowers/
