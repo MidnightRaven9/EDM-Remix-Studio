@@ -33,6 +33,18 @@ import {
   Check,
 } from 'lucide-react';
 
+type StudioTab = 'play' | 'preset' | 'vocals' | 'layers' | 'fx' | 'ai' | 'export';
+
+const STUDIO_TABS: { id: StudioTab; label: string }[] = [
+  { id: 'play', label: 'Play' },
+  { id: 'preset', label: 'Preset' },
+  { id: 'vocals', label: 'Vocals' },
+  { id: 'layers', label: 'Layers' },
+  { id: 'fx', label: 'FX' },
+  { id: 'ai', label: 'AI' },
+  { id: 'export', label: 'Export' },
+];
+
 export default function App() {
   // Category Selection on initial upload screen
   const [selectedUploadGenre, setSelectedUploadGenre] = useState<GenreType>('Zedd');
@@ -96,6 +108,13 @@ export default function App() {
   const [aiAnalysis, setAiAnalysis] = useState<AiAnalysis | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const aiRequestSeqRef = useRef(0); // bumped on clear/new request; stale resolutions are dropped
+  const [activeTab, setActiveTab] = useState<StudioTab>('play');
+  const switchTab = (tab: StudioTab) => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      document.getElementById(`studio-tab-${tab}`)?.scrollIntoView({ block: 'start' });
+    });
+  };
 
   // Web Audio Context Refs
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -144,6 +163,7 @@ export default function App() {
     aiRequestSeqRef.current += 1;
     setAiAnalysis(null);
     setIsAiLoading(false);
+    setActiveTab('play');
   };
 
   // 2. Full Intelligent Remix Engine Generator
@@ -441,6 +461,43 @@ export default function App() {
       ) : (
         <main className="flex-1 max-w-7xl w-full mx-auto p-3.5 md:p-4 space-y-4">
 
+          {/* STUDIO TABS + cross-tab render progress */}
+          <div className="sticky top-11 z-30 -mx-3.5 md:-mx-4 px-3.5 md:px-4 bg-void/95 backdrop-blur-xl border-b border-void-line">
+            <div className="flex items-center gap-1 overflow-x-auto whitespace-nowrap py-2" role="tablist" aria-label="Studio sections">
+              {STUDIO_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab.id}
+                  onClick={() => switchTab(tab.id)}
+                  className={`min-h-[44px] px-3.5 rounded-full font-mono text-[11px] font-bold uppercase tracking-[0.15em] transition-colors cursor-pointer ${
+                    activeTab === tab.id
+                      ? 'text-neon-soft bg-fuchsia-500/15 shadow-[inset_0_-2px_0_#e879f9]'
+                      : 'text-mist hover:text-fog'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            {processingStatus.isProcessing && (
+              <div className="pb-2">
+                <div className="flex justify-between text-[11px] font-bold text-fuchsia-300 font-mono">
+                  <span>{processingStatus.stage}...</span>
+                  <span>{processingStatus.progress}%</span>
+                </div>
+                <div className="w-full bg-void-raised rounded-full h-1 overflow-hidden mt-1">
+                  <div
+                    className="bg-gradient-to-r from-violet-500 to-fuchsia-400 h-1 transition-all duration-300"
+                    style={{ width: `${processingStatus.progress}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          <section id="studio-tab-play" className={activeTab === 'play' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
           {/* 2. PLAYER - One Card, Two Compact Rows */}
           <div id="now-playing-section" className="bg-[#141417] border border-[#1E1E22] rounded-xl p-3.5 shadow-lg space-y-3 relative overflow-hidden">
             {/* Row 1: Controls, Volume, Track Info & Time */}
@@ -654,17 +711,20 @@ export default function App() {
               )}
             </div>
           </div>
+          </section>
 
           {/* 3. GENRE SELECTOR - TABS & GRID */}
+          <section id="studio-tab-preset" className={activeTab === 'preset' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
           <GenreSelector
             activeGenre={activeGenre}
             onGenreSelect={handleGenreSelect}
             isProcessing={processingStatus.isProcessing}
           />
+          </section>
 
-          {/* 4. STUDIO CONTROLS - Clean 3-Column Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="lg:col-span-1 space-y-4">
+          {/* 4. STUDIO CONTROLS - one tab each */}
+          <section id="studio-tab-vocals" className={activeTab === 'vocals' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+            <div className="space-y-4">
               <VocalMagicStudio
                 vocalSettings={vocalSettings}
                 onChange={handleVocalChange}
@@ -672,7 +732,9 @@ export default function App() {
                 isProcessing={processingStatus.isProcessing}
               />
             </div>
-            <div className="lg:col-span-1 space-y-4">
+          </section>
+          <section id="studio-tab-layers" className={activeTab === 'layers' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+            <div className="space-y-4">
               <AiRemixLayers
                 genreName={activeGenre}
                 layers={layerState}
@@ -680,7 +742,9 @@ export default function App() {
                 isProcessing={processingStatus.isProcessing}
               />
             </div>
-            <div className="lg:col-span-1 space-y-4">
+          </section>
+          <section id="studio-tab-fx" className={activeTab === 'fx' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+            <div className="space-y-4">
               <FxControls
                 fx={fxSettings}
                 onChange={handleFxChange}
@@ -688,19 +752,23 @@ export default function App() {
                 isProcessing={processingStatus.isProcessing}
               />
             </div>
-          </div>
+          </section>
 
           {/* 5. AI PRODUCER ASSISTANT - Collapsible */}
+          <section id="studio-tab-ai" className={activeTab === 'ai' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
           <AiProducerPanel
+            defaultExpanded
             trackMeta={trackMeta}
             activeGenre={activeGenre}
             analysis={aiAnalysis}
             onFetchAnalysis={(prompt) => fetchAiAnalysis(trackMeta, activeGenre, prompt)}
             isLoading={isAiLoading}
           />
+          </section>
 
           {/* 6. EXPORT MASTER TRACK - ABSOLUTE BOTTOM FOOTER */}
-          <div className="pt-4 border-t border-[#1E1E22]">
+          <section id="studio-tab-export" className={activeTab === 'export' ? 'mx-auto w-full max-w-4xl scroll-mt-[140px]' : 'hidden'}>
+          <div className="pt-4 border-t border-void-line">
             <ExportModal
               remixedBuffer={remixedBuffer}
               trackName={trackMeta?.name || 'EDM_Remix'}
@@ -709,6 +777,7 @@ export default function App() {
               genre={activeGenre}
             />
           </div>
+          </section>
 
         </main>
       )}

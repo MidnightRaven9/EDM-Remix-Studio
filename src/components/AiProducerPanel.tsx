@@ -9,6 +9,8 @@ interface AiProducerPanelProps {
   analysis: AiAnalysis | null;
   onFetchAnalysis: (customPrompt?: string) => void;
   isLoading: boolean;
+  /** Start expanded (used by the studio AI tab); collapse toggle still works. */
+  defaultExpanded?: boolean;
 }
 
 export const AiProducerPanel: React.FC<AiProducerPanelProps> = ({
@@ -17,9 +19,10 @@ export const AiProducerPanel: React.FC<AiProducerPanelProps> = ({
   analysis,
   onFetchAnalysis,
   isLoading,
+  defaultExpanded,
 }) => {
   const [userPrompt, setUserPrompt] = useState('');
-  const [isExpanded, setIsExpanded] = useState(false); // Collapsed by default to save space
+  const [isExpanded, setIsExpanded] = useState(defaultExpanded ?? false); // Collapsed by default to save space
 
   // OpenRouter BYOK settings (user's own free key, stored on-device only).
   // The key input always starts empty; a saved key is never rendered back.
